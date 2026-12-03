@@ -1,0 +1,288 @@
+<?php
+/**
+ * Turns browser error reports into events.
+ *
+ * @package Goldseam
+ */
+
+namespace Jeem\Goldseam\Monitor;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Browser event factory.
+ *
+ * The browser script sends only the raw error type, message, stack string and page URL. All
+ * parsing happens here, so the script stays tiny. Script URLs under wp-content are mapped back to
+ * files, which lets a JavaScript error be blamed on the plugin or theme that shipped the script.
+ */
+final class Browser_Event {
+
+	const MAX_FRAMES  = 50;
+	const MAX_MESSAGE = 1000;
+	const MAX_TYPE    = 64;
+
+	/**
+	 * Resolver.
+	 *
+	 * @var Component_Resolver
+	 */
+	private $resolver;
+
+	/**
+	 * Content URL without trailing slash, scheme dropped.
+	 *
+	 * @var string
+	 */
+	private $content_url;
+
+	/**
+	 * Content directory without trailing slash.
+	 *
+	 * @var string
+	 */
+	private $content_dir;
+
+	/**
+	 * Site host.
+	 *
+	 * @var string
+	 */
+	private $host;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Component_Resolver $resolver    Resolver.
+	 * @param string             $content_url content_url().
+	 * @param string             $content_dir WP_CONTENT_DIR.
+	 * @param string             $home_url    home_url().
+	 */
+	public function __construct( Component_Resolver $resolver, $content_url, $content_dir, $home_url ) {
+		$this->resolver    = $resolver;
+		$this->content_url = self::strip_scheme( rtrim( $content_url, '/' ) );
+		$this->content_dir = rtrim( str_replace( '\\', '/', $content_dir ), '/' );
+		$this->host        = strtolower( (string) self::url_part( $home_url, PHP_URL_HOST ) );
+	}
+
+	/**
+	 * Event for a report, or null when the report carries nothing usable.
+	 *
+	 * @param array  $payload    type, message, stack, page.
+	 * @param string $user_agent User-Agent header.
+	 * @return array|null
+	 */
+	public function from_payload( array $payload, $user_agent ) {
+		$message = isset( $payload['message'] ) && is_string( $payload['message'] ) ? trim( $payload['message'] ) : '';
+		$stack   = isset( $payload['stack'] ) && is_string( $payload['stack'] ) ? $payload['stack'] : '';
+		$type    = isset( $payload['type'] ) && is_string( $payload['type'] ) ? $payload['type'] : 'Error';
+		$type    = substr( (string) preg_replace( '/[^\w.$]/', '', $type ), 0, self::MAX_TYPE );
+		$type    = '' === $type ? 'Error' : $type;
+
+		// Errors in scripts from other origins without CORS headers arrive with no details at all.
+		if ( '' === $message || ( 'Script error.' === $message && '' === trim( $stack ) ) ) {
+			return null;
+		}
+		$message = substr( $message, 0, self::MAX_MESSAGE );
+
+		$frames = $this->frames( $stack );
+		if ( ! $frames ) {
+			$frames[] = array(
+				'file'      => '',
+				'abs'       => '',
+				'line'      => 0,
+				'col'       => 0,
+				'function'  => '',
+				'component' => 'page',
+				'in_app'    => false,
+			);
+		}
+
+		$top = $frames[0];
+		foreach ( $frames as $frame ) {
+			if ( $frame['in_app'] ) {
+				$top = $frame;
+				break;
+			}
+		}
+
+		$page = isset( $payload['page'] ) && is_string( $payload['page'] ) ? $payload['page'] : '';
+
+		return array(
+			'source'      => 'js',
+			'type'        => $type,
+			'level'       => 'error',
+			'message'     => $message,
+			'title'       => substr( $type . ': ' . strtok( $message, "\n" ), 0, 200 ),
+			'culprit'     => '' === $top['function'] ? $top['file'] : $top['function'] . ' in ' . $top['file'],
+			'component'   => $top['component'],
+			'frames'      => $frames,
+			'handled'     => false,
+			'fingerprint' => Fingerprint::compute( 'js:' . $type, $top['component'], $frames, $message ),
+			'page'        => self::page( $page ),
+			'browser'     => self::parse_user_agent( (string) $user_agent ),
+		);
+	}
+
+	/**
+	 * Parse a stack string (Chrome/Edge "at fn (url:line:col)", Firefox/Safari "fn@url:line:col").
+	 *
+	 * @param string $stack Stack.
+	 * @return array[]
+	 */
+	private function frames( $stack ) {
+		$frames = array();
+		foreach ( preg_split( '/\r\n|\r|\n/', $stack ) as $line ) {
+			if ( count( $frames ) >= self::MAX_FRAMES ) {
+				break;
+			}
+			if ( preg_match( '/^\s*at\s+(?:(.+?)\s+\()?(\S+?):(\d+):(\d+)\)?\s*$/', $line, $m ) ) {
+				$frames[] = $this->frame( isset( $m[1] ) ? $m[1] : '', $m[2], (int) $m[3], (int) $m[4] );
+			} elseif ( preg_match( '/^\s*([^@\s]*)@(\S+?):(\d+):(\d+)\s*$/', $line, $m ) ) {
+				$frames[] = $this->frame( $m[1], $m[2], (int) $m[3], (int) $m[4] );
+			}
+		}
+		return $frames;
+	}
+
+	/**
+	 * One frame, with the script URL mapped to a component.
+	 *
+	 * @param string $name  Function name.
+	 * @param string $url      Script URL.
+	 * @param int    $line     Line.
+	 * @param int    $col      Column.
+	 * @return array
+	 */
+	private function frame( $name, $url, $line, $col ) {
+		$url  = (string) preg_replace( '/[?#].*$/', '', $url );
+		$bare = self::strip_scheme( $url );
+		$host = strtolower( (string) self::url_part( $url, PHP_URL_HOST ) );
+		$abs  = '';
+		$name = substr( (string) $name, 0, 191 );
+
+		if ( '' !== $this->content_url && 0 === strpos( $bare, $this->content_url . '/' ) ) {
+			$abs       = $this->content_dir . substr( $bare, strlen( $this->content_url ) );
+			$component = $this->resolver->resolve( $abs );
+			$file      = $component['relative'];
+			$id        = $component['id'];
+			$in_app    = $component['in_app'];
+		} elseif ( '' !== $host && $host === $this->host ) {
+			$path   = (string) self::url_part( $url, PHP_URL_PATH );
+			$core   = (bool) preg_match( '#/wp-(includes|admin)/#', $path );
+			$file   = $core ? ltrim( (string) preg_replace( '#^.*?/(wp-(?:includes|admin)/)#', '$1', $path ), '/' ) : ltrim( $path, '/' );
+			$id     = $core ? 'core' : 'page';
+			$in_app = ! $core;
+		} else {
+			$file   = substr( (string) preg_replace( '#^[a-z]+://#i', '', $url ), 0, 191 );
+			$id     = 'external';
+			$in_app = false;
+		}
+
+		return array(
+			'file'      => $file,
+			'abs'       => $abs,
+			'line'      => $line,
+			'col'       => $col,
+			'function'  => $name,
+			'component' => $id,
+			'in_app'    => $in_app,
+		);
+	}
+
+	/**
+	 * Page path and query keys. Query values are dropped: they can hold emails or tokens.
+	 *
+	 * @param string $url Page URL.
+	 * @return array{path:string,query_keys:string[]}
+	 */
+	private static function page( $url ) {
+		$path  = (string) self::url_part( $url, PHP_URL_PATH );
+		$query = (string) self::url_part( $url, PHP_URL_QUERY );
+		$keys  = array();
+		foreach ( explode( '&', $query ) as $pair ) {
+			$key = strtolower( (string) preg_replace( '/[^A-Za-z0-9_\-\[\]]/', '', urldecode( (string) strtok( $pair, '=' ) ) ) );
+			if ( '' !== $key ) {
+				$keys[] = $key;
+			}
+		}
+		return array(
+			'path'       => substr( '' === $path ? '/' : $path, 0, 500 ),
+			'query_keys' => array_slice( array_values( array_unique( $keys ) ), 0, 30 ),
+		);
+	}
+
+	/**
+	 * Browser, operating system and device class from a User-Agent string.
+	 *
+	 * @param string $ua User-Agent.
+	 * @return array{browser:string,os:string,device:string}
+	 */
+	public static function parse_user_agent( $ua ) {
+		$browsers = array(
+			'Edge'             => '/Edg(?:e|A|iOS)?\/(\d+)/',
+			'Samsung Internet' => '/SamsungBrowser\/(\d+)/',
+			'Opera'            => '/(?:OPR|Opera)\/(\d+)/',
+			'Firefox'          => '/(?:Firefox|FxiOS)\/(\d+)/',
+			'Chrome'           => '/(?:Chrome|CriOS)\/(\d+)/',
+			'Safari'           => '/Version\/(\d+)(?:[.\d]*)\s.*Safari\//',
+		);
+		$browser  = 'Other';
+		foreach ( $browsers as $name => $pattern ) {
+			if ( preg_match( $pattern, $ua, $m ) ) {
+				$browser = $name . ' ' . $m[1];
+				break;
+			}
+		}
+
+		$os = 'Other';
+		if ( preg_match( '/iPhone|iPad|iPod/', $ua ) ) {
+			$os = 'iOS';
+		} elseif ( false !== strpos( $ua, 'Android' ) ) {
+			$os = 'Android';
+		} elseif ( false !== strpos( $ua, 'Windows' ) ) {
+			$os = 'Windows';
+		} elseif ( false !== strpos( $ua, 'CrOS' ) ) {
+			$os = 'ChromeOS';
+		} elseif ( false !== strpos( $ua, 'Mac OS X' ) ) {
+			$os = 'macOS';
+		} elseif ( false !== strpos( $ua, 'Linux' ) ) {
+			$os = 'Linux';
+		}
+
+		if ( preg_match( '/iPad|Tablet/', $ua ) || ( 'Android' === $os && false === strpos( $ua, 'Mobile' ) ) ) {
+			$device = 'tablet';
+		} elseif ( preg_match( '/Mobile|iPhone|iPod/', $ua ) ) {
+			$device = 'mobile';
+		} else {
+			$device = 'desktop';
+		}
+
+		return array(
+			'browser' => $browser,
+			'os'      => $os,
+			'device'  => $device,
+		);
+	}
+
+	/**
+	 * URL without its scheme, lowercased host kept as is.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	private static function strip_scheme( $url ) {
+		return (string) preg_replace( '#^[a-z]+:#i', '', $url );
+	}
+
+	/**
+	 * One part of a URL.
+	 *
+	 * @param string $url       URL.
+	 * @param int    $component PHP_URL_* constant.
+	 * @return mixed
+	 */
+	private static function url_part( $url, $component ) {
+		return function_exists( 'wp_parse_url' ) ? wp_parse_url( $url, $component ) : parse_url( $url, $component ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- Fallback for unit tests without WordPress.
+	}
+}

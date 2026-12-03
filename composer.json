@@ -1,0 +1,74 @@
+{
+  "name": "jeemplugins/goldseam",
+  "description": "Code health scanner and error monitoring for WordPress sites.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4",
+    "squizlabs/php_codesniffer": "~3.13.6",
+    "wp-coding-standards/wpcs": "^3.4.1",
+    "nikic/php-parser": "^5.0",
+    "sabberworm/php-css-parser": "^9.0",
+    "mck89/peast": "^1.16"
+  },
+  "config": {
+    "platform": {
+      "php": "7.4.33"
+    },
+    "optimize-autoloader": true,
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "sort-packages": true
+  },
+  "repositories": [
+    {
+      "type": "vcs",
+      "url": "https://github.com/PHPCSStandards/PHP_CodeSniffer",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/WordPress/WordPress-Coding-Standards",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/PHPCSStandards/PHPCSUtils",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/PHPCSStandards/PHPCSExtra",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/nikic/PHP-Parser",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/MyIntervals/PHP-CSS-Parser",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/mck89/peast",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/PHPCSStandards/composer-installer",
+      "no-api": true
+    },
+    {
+      "type": "vcs",
+      "url": "https://github.com/thecodingmachine/safe",
+      "no-api": true
+    },
+    {
+      "packagist.org": false
+    }
+  ]
+}

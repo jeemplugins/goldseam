@@ -1,0 +1,2102 @@
+# Copyright (C) 2026 Jassim Mohammad
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Goldseam – Code Health & Error Monitoring 0.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/goldseam\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-22T06:06:27+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: goldseam\n"
+
+#. Plugin Name of the plugin
+#: goldseam.php
+msgid "Goldseam – Code Health & Error Monitoring"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: goldseam.php
+msgid "https://jeemplugins.com/goldseam"
+msgstr ""
+
+#. Description of the plugin
+#: goldseam.php
+msgid "Finds what breaks your site and shows how to mend it. Scans your theme's PHP, CSS and JavaScript for security holes and standards problems, and records PHP and browser errors, grouped by the plugin or theme that caused them. Your data stays on your server."
+msgstr ""
+
+#. Author of the plugin
+#: goldseam.php
+msgid "Jassim Mohammad"
+msgstr ""
+
+#. Author URI of the plugin
+#: goldseam.php
+msgid "https://jeemplugins.com/"
+msgstr ""
+
+#: includes/class-admin-page.php:67
+msgid "Support"
+msgstr ""
+
+#: includes/class-admin-page.php:101
+#: includes/class-admin-page.php:111
+#: includes/class-admin-page.php:112
+#: includes/class-admin-page.php:227
+#: assets/admin.js:1277
+msgid "Issues"
+msgstr ""
+
+#: includes/class-admin-page.php:102
+#: assets/admin.js:823
+msgid "Goldseam"
+msgstr ""
+
+#: includes/class-admin-page.php:120
+#: includes/class-admin-page.php:121
+#: includes/class-admin-page.php:137
+#: includes/class-admin-page.php:138
+#: includes/class-admin-page.php:206
+msgid "Code Health"
+msgstr ""
+
+#: includes/class-admin-page.php:153
+#: assets/admin.js:375
+msgid "Scan theme"
+msgstr ""
+
+#: includes/class-admin-page.php:202
+msgid "You do not have permission to scan theme code."
+msgstr ""
+
+#: includes/class-admin-page.php:207
+msgid "Goldseam reads your active theme's PHP, CSS and JavaScript and reports security holes, errors and code that breaks the WordPress Coding Standards. It never changes a file."
+msgstr ""
+
+#: includes/class-admin-page.php:209
+#: includes/class-admin-page.php:230
+#: assets/admin.js:305
+#: assets/admin.js:912
+#: assets/admin.js:1286
+#: assets/admin.js:1763
+msgid "Loading…"
+msgstr ""
+
+#: includes/class-admin-page.php:211
+msgid "This screen needs JavaScript. You can also run a scan with WP-CLI: wp goldseam scan"
+msgstr ""
+
+#: includes/class-admin-page.php:223
+msgid "You do not have permission to view Goldseam issues."
+msgstr ""
+
+#: includes/class-admin-page.php:228
+msgid "PHP and browser errors on this site, grouped by what caused them. Each issue shows which plugin or theme raised it, where in the code, and how often."
+msgstr ""
+
+#: includes/class-admin-page.php:232
+msgid "This screen needs JavaScript."
+msgstr ""
+
+#: includes/class-findings-store.php:65
+#: assets/admin.js:991
+msgid "parent theme"
+msgstr ""
+
+#. translators: %s: comma-separated PHP extension names.
+#. translators: %s: PHP extension names.
+#: includes/class-libraries.php:76
+#: assets/admin.js:463
+#, php-format,js-format
+msgid "Your server is missing PHP extensions the scanner needs: %s. Ask your host to enable them."
+msgstr ""
+
+#: includes/class-libraries.php:91
+msgid "The scanner libraries are missing from the plugin folder. Reinstall Goldseam."
+msgstr ""
+
+#. translators: 1: PHP class name, 2: file path.
+#: includes/class-libraries.php:143
+#, php-format
+msgid "Another plugin already loaded its own copy of %1$s (from %2$s), so the scan cannot run safely in this request. Try again, or deactivate the other code-checking plugin while you scan."
+msgstr ""
+
+#: includes/class-rest-controller.php:273
+#: includes/class-scanner.php:138
+msgid "That scan does not exist."
+msgstr ""
+
+#: includes/class-rest-controller.php:308
+msgid "That finding no longer exists. Scan again."
+msgstr ""
+
+#: includes/class-rest-controller.php:313
+msgid "The file is no longer in the theme. Scan again."
+msgstr ""
+
+#: includes/class-rule-catalog.php:47
+#: includes/class-rule-catalog.php:247
+msgid "Formatting that differs from the WordPress Coding Standards. It does not affect visitors, but consistent code is easier to review and maintain."
+msgstr ""
+
+#: includes/class-rule-catalog.php:51
+msgid "Database query built from unprepared values"
+msgstr ""
+
+#: includes/class-rule-catalog.php:51
+msgid "Values are pasted straight into SQL. If any of them can come from a visitor, they can rewrite the query and read or change your database (SQL injection). Pass values through $wpdb->prepare()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:52
+msgid "Prepared query uses placeholders incorrectly"
+msgstr ""
+
+#: includes/class-rule-catalog.php:52
+msgid "The placeholders in $wpdb->prepare() do not match the values passed, so the query may not be protected the way it looks."
+msgstr ""
+
+#: includes/class-rule-catalog.php:53
+msgid "Output printed without escaping"
+msgstr ""
+
+#: includes/class-rule-catalog.php:53
+msgid "A value is printed into the page without an escaping function on the same line. If it can ever contain markup from a visitor or a compromised account, that markup runs in your visitors' browsers (cross-site scripting). Many of these values were escaped earlier, which the scanner cannot see, so check each place. WordPress practice is to escape late, at the point of output, with esc_html(), esc_attr(), esc_url() or wp_kses_post()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:54
+msgid "Request processed without a nonce check"
+msgstr ""
+
+#: includes/class-rule-catalog.php:54
+msgid "Form or URL data is acted on without checking a nonce. Another site can trick a logged-in admin's browser into sending the request (cross-site request forgery)."
+msgstr ""
+
+#: includes/class-rule-catalog.php:55
+msgid "Request data used without validating or sanitizing"
+msgstr ""
+
+#: includes/class-rule-catalog.php:55
+msgid "Values from $_GET, $_POST, $_COOKIE or $_SERVER are used without checking they exist and cleaning them. Use isset(), wp_unslash() and a sanitize_*() function."
+msgstr ""
+
+#: includes/class-rule-catalog.php:56
+msgid "Redirect target is not restricted"
+msgstr ""
+
+#: includes/class-rule-catalog.php:56
+msgid "wp_redirect() can send visitors to any site. If the target can be influenced, attackers can use your domain in phishing links. Use wp_safe_redirect()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:57
+msgid "Runs shell commands on the server"
+msgstr ""
+
+#: includes/class-rule-catalog.php:57
+msgid "A theme has no reason to run server commands. If this was not added on purpose, treat the file as suspicious and compare it with a clean copy."
+msgstr ""
+
+#: includes/class-rule-catalog.php:58
+msgid "Encoding functions that are often used to hide code"
+msgstr ""
+
+#: includes/class-rule-catalog.php:58
+msgid "base64_decode(), str_rot13() and similar functions have honest uses, but hacked and nulled themes use them to hide malicious code. Check what is being decoded."
+msgstr ""
+
+#: includes/class-rule-catalog.php:59
+msgid "PHP serialization used"
+msgstr ""
+
+#: includes/class-rule-catalog.php:59
+msgid "unserialize() on data that can be influenced lets attackers create PHP objects (object injection). Prefer JSON."
+msgstr ""
+
+#: includes/class-rule-catalog.php:60
+msgid "Changes PHP settings at runtime"
+msgstr ""
+
+#: includes/class-rule-catalog.php:60
+msgid "Changing PHP configuration from a theme affects every plugin on the site and can hide errors."
+msgstr ""
+
+#: includes/class-rule-catalog.php:61
+msgid "urlencode() where rawurlencode() is expected"
+msgstr ""
+
+#: includes/class-rule-catalog.php:61
+msgid "urlencode() encodes spaces differently from what URLs expect."
+msgstr ""
+
+#: includes/class-rule-catalog.php:62
+msgid "eval() runs text as code"
+msgstr ""
+
+#: includes/class-rule-catalog.php:62
+msgid "eval() executes any string as PHP. A theme never needs it, and it is a common sign of injected code."
+msgstr ""
+
+#: includes/class-rule-catalog.php:63
+msgid "Permission check uses a role or an unknown capability"
+msgstr ""
+
+#: includes/class-rule-catalog.php:63
+msgid "current_user_can() should check a capability such as edit_posts, not a role name. Role checks break on sites with custom roles and can let the wrong users in."
+msgstr ""
+
+#: includes/class-rule-catalog.php:64
+msgid "Debug code left in"
+msgstr ""
+
+#: includes/class-rule-catalog.php:64
+msgid "var_dump(), print_r(), error_log() and similar calls can print internal data to visitors or fill logs."
+msgstr ""
+
+#: includes/class-rule-catalog.php:67
+msgid "Overwrites a WordPress global variable"
+msgstr ""
+
+#: includes/class-rule-catalog.php:67
+msgid "Assigning to globals such as $post or $wp_query breaks plugins and later template code in ways that are hard to trace."
+msgstr ""
+
+#: includes/class-rule-catalog.php:68
+msgid "Uses deprecated WordPress functions"
+msgstr ""
+
+#: includes/class-rule-catalog.php:68
+msgid "These functions are scheduled for removal. They log notices today and may stop working in a future WordPress release."
+msgstr ""
+
+#: includes/class-rule-catalog.php:69
+msgid "Uses deprecated WordPress classes"
+msgstr ""
+
+#: includes/class-rule-catalog.php:69
+msgid "These classes are scheduled for removal from WordPress."
+msgstr ""
+
+#: includes/class-rule-catalog.php:70
+msgid "Passes deprecated function parameters"
+msgstr ""
+
+#: includes/class-rule-catalog.php:70
+msgid "WordPress ignores these parameters or will stop accepting them."
+msgstr ""
+
+#: includes/class-rule-catalog.php:71
+msgid "Passes deprecated parameter values"
+msgstr ""
+
+#: includes/class-rule-catalog.php:71
+msgid "WordPress no longer supports these values."
+msgstr ""
+
+#: includes/class-rule-catalog.php:72
+msgid "Uses deprecated PHP functions"
+msgstr ""
+
+#: includes/class-rule-catalog.php:72
+msgid "PHP will remove these functions. When it does, the line causes a fatal error."
+msgstr ""
+
+#: includes/class-rule-catalog.php:73
+msgid "Same class name declared twice"
+msgstr ""
+
+#: includes/class-rule-catalog.php:73
+msgid "Declaring a class that already exists causes a fatal error."
+msgstr ""
+
+#: includes/class-rule-catalog.php:74
+msgid "Code that can never run"
+msgstr ""
+
+#: includes/class-rule-catalog.php:74
+msgid "This code comes after a return, exit or similar, so it never runs. It may hide a logic mistake."
+msgstr ""
+
+#: includes/class-rule-catalog.php:75
+msgid "Duplicate array key"
+msgstr ""
+
+#: includes/class-rule-catalog.php:75
+msgid "The same key appears twice, so the first value is silently thrown away."
+msgstr ""
+
+#: includes/class-rule-catalog.php:76
+msgid "in_array() without strict comparison"
+msgstr ""
+
+#: includes/class-rule-catalog.php:76
+msgid "Loose comparison treats \"1abc\" and 1 as equal, which can let unexpected values through checks."
+msgstr ""
+
+#: includes/class-rule-catalog.php:77
+msgid "PHP uses == or != instead of === or !=="
+msgstr ""
+
+#: includes/class-rule-catalog.php:77
+msgid "Loose comparisons convert types first and can match values you did not intend."
+msgstr ""
+
+#: includes/class-rule-catalog.php:80
+msgid "Scripts or styles hardcoded instead of enqueued"
+msgstr ""
+
+#: includes/class-rule-catalog.php:80
+msgid "Hardcoded <script> and <link> tags load libraries twice, cannot be optimised by caching plugins, and break when a plugin needs the same file. Use wp_enqueue_script() and wp_enqueue_style()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:81
+msgid "Enqueued file without a version"
+msgstr ""
+
+#: includes/class-rule-catalog.php:81
+msgid "Without a version, visitors keep an old cached copy after you update the file."
+msgstr ""
+
+#: includes/class-rule-catalog.php:82
+msgid "Uses a discouraged WordPress function"
+msgstr ""
+
+#: includes/class-rule-catalog.php:82
+msgid "query_posts() and similar functions replace the main query, which breaks pagination and conditional tags. Use WP_Query or the pre_get_posts hook."
+msgstr ""
+
+#: includes/class-rule-catalog.php:83
+msgid "Uses a discouraged WordPress constant"
+msgstr ""
+
+#: includes/class-rule-catalog.php:83
+msgid "Constants such as STYLESHEETPATH are deprecated in favour of functions."
+msgstr ""
+
+#: includes/class-rule-catalog.php:84
+msgid "PHP function where WordPress has a safer one"
+msgstr ""
+
+#: includes/class-rule-catalog.php:84
+msgid "WordPress provides wrappers (wp_remote_get(), wp_json_encode(), wp_parse_url() and others) that handle hosting differences and edge cases."
+msgstr ""
+
+#: includes/class-rule-catalog.php:85
+msgid "Global names without the theme prefix"
+msgstr ""
+
+#: includes/class-rule-catalog.php:85
+msgid "Functions, classes, hooks and globals without a unique prefix can collide with a plugin and cause a fatal error."
+msgstr ""
+
+#: includes/class-rule-catalog.php:86
+msgid "Direct database query"
+msgstr ""
+
+#: includes/class-rule-catalog.php:86
+msgid "Querying the database directly skips WordPress caching. Use WordPress functions where one exists, or cache the result."
+msgstr ""
+
+#: includes/class-rule-catalog.php:87
+msgid "Potentially slow database query"
+msgstr ""
+
+#: includes/class-rule-catalog.php:87
+msgid "Meta and taxonomy queries get slow on large sites."
+msgstr ""
+
+#: includes/class-rule-catalog.php:88
+msgid "Very large or unlimited posts_per_page"
+msgstr ""
+
+#: includes/class-rule-catalog.php:88
+msgid "Loading every post at once slows the page and can exhaust memory as the site grows."
+msgstr ""
+
+#: includes/class-rule-catalog.php:89
+msgid "Errors hidden with @"
+msgstr ""
+
+#: includes/class-rule-catalog.php:89
+msgid "The @ operator hides errors that would tell you something is wrong."
+msgstr ""
+
+#: includes/class-rule-catalog.php:90
+msgid "Changes PHP settings with ini_set()"
+msgstr ""
+
+#: includes/class-rule-catalog.php:90
+msgid "Changing PHP configuration from a theme affects the whole site."
+msgstr ""
+
+#: includes/class-rule-catalog.php:91
+msgid "Function is too complex"
+msgstr ""
+
+#: includes/class-rule-catalog.php:91
+msgid "So many branches that the function is hard to test and easy to break when it changes. Split it into smaller functions."
+msgstr ""
+
+#: includes/class-rule-catalog.php:92
+msgid "Code nested too deeply"
+msgstr ""
+
+#: includes/class-rule-catalog.php:92
+msgid "Deeply nested conditions and loops are hard to follow. Return early or extract helper functions."
+msgstr ""
+
+#: includes/class-rule-catalog.php:93
+msgid "Empty code block"
+msgstr ""
+
+#: includes/class-rule-catalog.php:93
+msgid "An empty if, loop or catch block often means unfinished code or a swallowed error."
+msgstr ""
+
+#: includes/class-rule-catalog.php:94
+msgid "Unused function parameter"
+msgstr ""
+
+#: includes/class-rule-catalog.php:94
+msgid "A parameter that is never used can point to a mistake. For hook callbacks it is usually harmless."
+msgstr ""
+
+#: includes/class-rule-catalog.php:95
+msgid "If statement that is always true or false"
+msgstr ""
+
+#: includes/class-rule-catalog.php:95
+msgid "The condition never changes, so one branch is dead code."
+msgstr ""
+
+#: includes/class-rule-catalog.php:96
+msgid "Commented-out code"
+msgstr ""
+
+#: includes/class-rule-catalog.php:96
+msgid "Old code left in comments makes files harder to read. Version control keeps the history."
+msgstr ""
+
+#: includes/class-rule-catalog.php:97
+msgid "count() inside a loop condition"
+msgstr ""
+
+#: includes/class-rule-catalog.php:97
+msgid "The size is recalculated on every pass. Store it in a variable before the loop."
+msgstr ""
+
+#: includes/class-rule-catalog.php:100
+msgid "Translation function problems"
+msgstr ""
+
+#: includes/class-rule-catalog.php:100
+msgid "Strings use the wrong text domain, variables or placeholders, so translations will not load or will break."
+msgstr ""
+
+#: includes/class-rule-catalog.php:101
+msgid "Comparison not in Yoda style"
+msgstr ""
+
+#: includes/class-rule-catalog.php:101
+msgid "WordPress puts the constant on the left (true === $x) so that a mistyped = fails loudly instead of assigning."
+msgstr ""
+
+#: includes/class-rule-catalog.php:102
+msgid "Names do not follow WordPress conventions"
+msgstr ""
+
+#: includes/class-rule-catalog.php:102
+msgid "WordPress uses lowercase names with underscores for functions, variables and hooks."
+msgstr ""
+
+#: includes/class-rule-catalog.php:105
+msgid "Indentation is inconsistent"
+msgstr ""
+
+#: includes/class-rule-catalog.php:106
+msgid "PHP indented with spaces instead of tabs"
+msgstr ""
+
+#: includes/class-rule-catalog.php:107
+msgid "Stray spaces mixed into tab indentation"
+msgstr ""
+
+#: includes/class-rule-catalog.php:108
+msgid "Spacing around if, for and while"
+msgstr ""
+
+#: includes/class-rule-catalog.php:109
+msgid "Spacing around operators"
+msgstr ""
+
+#: includes/class-rule-catalog.php:110
+msgid "Spacing around type casts"
+msgstr ""
+
+#: includes/class-rule-catalog.php:111
+msgid "Spacing around -> and ::"
+msgstr ""
+
+#: includes/class-rule-catalog.php:112
+msgid "Function call layout"
+msgstr ""
+
+#: includes/class-rule-catalog.php:113
+msgid "Spacing between function arguments"
+msgstr ""
+
+#: includes/class-rule-catalog.php:114
+msgid "Opening brace on the wrong line"
+msgstr ""
+
+#: includes/class-rule-catalog.php:115
+msgid "Function declaration layout"
+msgstr ""
+
+#: includes/class-rule-catalog.php:116
+msgid "Spacing in function parameters"
+msgstr ""
+
+#: includes/class-rule-catalog.php:117
+msgid "Layout of if, else and loop statements"
+msgstr ""
+
+#: includes/class-rule-catalog.php:118
+msgid "Array layout"
+msgstr ""
+
+#: includes/class-rule-catalog.php:119
+msgid "Array indentation"
+msgstr ""
+
+#: includes/class-rule-catalog.php:120
+msgid "Array arrows not aligned"
+msgstr ""
+
+#: includes/class-rule-catalog.php:121
+msgid "Comma placement in arrays"
+msgstr ""
+
+#: includes/class-rule-catalog.php:122
+msgid "Trailing comma in multi-line arrays"
+msgstr ""
+
+#: includes/class-rule-catalog.php:123
+msgid "Spacing inside array brackets"
+msgstr ""
+
+#: includes/class-rule-catalog.php:124
+msgid "Assignments not aligned"
+msgstr ""
+
+#: includes/class-rule-catalog.php:125
+#: includes/class-rule-catalog.php:126
+msgid "Short array syntax [] instead of array()"
+msgstr ""
+
+#: includes/class-rule-catalog.php:127
+msgid "Double quotes where single quotes will do"
+msgstr ""
+
+#: includes/class-rule-catalog.php:128
+msgid "Trailing whitespace"
+msgstr ""
+
+#: includes/class-rule-catalog.php:129
+msgid "File does not end with a newline"
+msgstr ""
+
+#: includes/class-rule-catalog.php:130
+msgid "Extra blank lines at the end of the file"
+msgstr ""
+
+#: includes/class-rule-catalog.php:131
+msgid "Windows line endings"
+msgstr ""
+
+#: includes/class-rule-catalog.php:132
+msgid "true, false and null not in lowercase"
+msgstr ""
+
+#: includes/class-rule-catalog.php:133
+msgid "PHP keywords not in lowercase"
+msgstr ""
+
+#: includes/class-rule-catalog.php:134
+msgid "Layout of PHP tags in templates"
+msgstr ""
+
+#: includes/class-rule-catalog.php:135
+msgid "Layout of include and require"
+msgstr ""
+
+#: includes/class-rule-catalog.php:136
+#: includes/class-rule-catalog.php:137
+msgid "Comment formatting"
+msgstr ""
+
+#: includes/class-rule-catalog.php:138
+msgid "Spacing around string concatenation"
+msgstr ""
+
+#: includes/class-rule-catalog.php:139
+msgid "Spacing inside parentheses"
+msgstr ""
+
+#: includes/class-rule-catalog.php:140
+msgid "Space before a semicolon"
+msgstr ""
+
+#: includes/class-rule-catalog.php:141
+msgid "Spacing after a type cast"
+msgstr ""
+
+#: includes/class-rule-catalog.php:144
+msgid "PHP function WordPress code must not use"
+msgstr ""
+
+#: includes/class-rule-catalog.php:144
+msgid "WordPress forbids these functions in its own code. create_function() runs text as code, and date() ignores the site's time zone; use wp_date() or gmdate()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:145
+msgid "Short PHP open tag"
+msgstr ""
+
+#: includes/class-rule-catalog.php:145
+msgid "Short open tags (<?) only work when the server enables them. On other servers the code is printed to the page instead of running."
+msgstr ""
+
+#: includes/class-rule-catalog.php:146
+msgid "Short ternary ?: used"
+msgstr ""
+
+#: includes/class-rule-catalog.php:146
+msgid "The WordPress standard spells out both branches of a ternary to keep conditions readable."
+msgstr ""
+
+#: includes/class-rule-catalog.php:147
+msgid "Assignment inside a condition"
+msgstr ""
+
+#: includes/class-rule-catalog.php:147
+msgid "An = inside an if is often a mistyped ==. If it is deliberate, move the assignment out of the condition."
+msgstr ""
+
+#: includes/class-rule-catalog.php:148
+msgid "Assignment inside a ternary condition"
+msgstr ""
+
+#: includes/class-rule-catalog.php:148
+msgid "An = inside a ternary condition is often a mistyped ==."
+msgstr ""
+
+#: includes/class-rule-catalog.php:149
+msgid "Method without public, protected or private"
+msgstr ""
+
+#: includes/class-rule-catalog.php:149
+msgid "Declaring visibility makes clear which methods other code may call."
+msgstr ""
+
+#: includes/class-rule-catalog.php:152
+msgid "PHP syntax error"
+msgstr ""
+
+#: includes/class-rule-catalog.php:152
+msgid "This file cannot be compiled. Any page that loads it shows a fatal error."
+msgstr ""
+
+#: includes/class-rule-catalog.php:153
+msgid "Uses a function removed from PHP"
+msgstr ""
+
+#: includes/class-rule-catalog.php:153
+msgid "This function no longer exists in your server's PHP version. The line causes a fatal error as soon as it runs."
+msgstr ""
+
+#: includes/class-rule-catalog.php:154
+msgid "Uses a function deprecated in PHP"
+msgstr ""
+
+#: includes/class-rule-catalog.php:154
+msgid "PHP has deprecated this function. It logs notices now and will be removed in a later PHP version."
+msgstr ""
+
+#: includes/class-rule-catalog.php:155
+msgid "File to load chosen by request data"
+msgstr ""
+
+#: includes/class-rule-catalog.php:155
+msgid "A URL or form value decides which file is included. Attackers can point it at other files on the server (local file inclusion). Replace it with a fixed list of allowed names."
+msgstr ""
+
+#: includes/class-rule-catalog.php:156
+msgid "Request data printed straight to the page"
+msgstr ""
+
+#: includes/class-rule-catalog.php:156
+msgid "A value from the URL, a form or a cookie is printed without escaping. Anyone can craft a link that makes the page run their script in a visitor's browser (reflected cross-site scripting). Escape it with esc_html() or esc_attr()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:157
+msgid "Request data passed to unserialize()"
+msgstr ""
+
+#: includes/class-rule-catalog.php:157
+msgid "unserialize() on visitor data lets attackers create PHP objects of their choosing (object injection), which can lead to code execution."
+msgstr ""
+
+#: includes/class-rule-catalog.php:158
+msgid "Hidden code: decoded text is executed"
+msgstr ""
+
+#: includes/class-rule-catalog.php:158
+msgid "Code is decoded and then run. This is the most common sign of a hacked or nulled theme. Compare the file with a clean copy from the theme author before doing anything else."
+msgstr ""
+
+#: includes/class-rule-catalog.php:159
+msgid "Visitors who are not logged in can change site data"
+msgstr ""
+
+#: includes/class-rule-catalog.php:159
+msgid "This handler is registered for logged-out visitors and writes to the database. Anyone on the internet can call it."
+msgstr ""
+
+#: includes/class-rule-catalog.php:160
+msgid "AJAX or form handler without a permission check"
+msgstr ""
+
+#: includes/class-rule-catalog.php:160
+msgid "Any logged-in user, including a subscriber, can call this handler and change site data (broken access control). Check current_user_can() first."
+msgstr ""
+
+#: includes/class-rule-catalog.php:161
+msgid "AJAX or form handler without a nonce check"
+msgstr ""
+
+#: includes/class-rule-catalog.php:161
+msgid "The handler does not verify a nonce, so another site can make a visitor's browser call it (cross-site request forgery). Use check_ajax_referer() or check_admin_referer()."
+msgstr ""
+
+#: includes/class-rule-catalog.php:162
+msgid "Very long function"
+msgstr ""
+
+#: includes/class-rule-catalog.php:162
+msgid "Long functions do many things at once, which makes them hard to read, test and change safely."
+msgstr ""
+
+#: includes/class-rule-catalog.php:165
+msgid "CSS syntax error"
+msgstr ""
+
+#: includes/class-rule-catalog.php:165
+msgid "Browsers drop the broken rule, and sometimes everything after it in the block, so some styles silently never apply."
+msgstr ""
+
+#: includes/class-rule-catalog.php:166
+msgid "Same property set twice in one rule"
+msgstr ""
+
+#: includes/class-rule-catalog.php:166
+msgid "The first declaration is dead weight. Only the last one applies."
+msgstr ""
+
+#: includes/class-rule-catalog.php:167
+msgid "Vendor prefix no current browser needs"
+msgstr ""
+
+#: includes/class-rule-catalog.php:167
+msgid "Every supported browser understands the unprefixed property. The prefixed copy only adds bytes."
+msgstr ""
+
+#: includes/class-rule-catalog.php:168
+msgid "Hex colour not lowercase or not shortened"
+msgstr ""
+
+#: includes/class-rule-catalog.php:168
+msgid "The WordPress CSS standard writes colours in lowercase and uses the short form where possible (#fff)."
+msgstr ""
+
+#: includes/class-rule-catalog.php:169
+msgid "CSS indented with spaces"
+msgstr ""
+
+#: includes/class-rule-catalog.php:169
+msgid "The WordPress CSS standard indents with tabs."
+msgstr ""
+
+#: includes/class-rule-catalog.php:170
+msgid "Heavy use of !important"
+msgstr ""
+
+#: includes/class-rule-catalog.php:170
+msgid "Many !important flags usually mean styles are fighting each other. Each one makes the next change harder."
+msgstr ""
+
+#: includes/class-rule-catalog.php:171
+msgid "@import delays page rendering"
+msgstr ""
+
+#: includes/class-rule-catalog.php:171
+msgid "The browser cannot fetch an @import stylesheet until it has downloaded the first one, which slows the first paint. Enqueue the file instead."
+msgstr ""
+
+#: includes/class-rule-catalog.php:172
+msgid "Empty CSS rule"
+msgstr ""
+
+#: includes/class-rule-catalog.php:172
+msgid "A selector with no declarations does nothing."
+msgstr ""
+
+#: includes/class-rule-catalog.php:175
+msgid "JavaScript syntax error"
+msgstr ""
+
+#: includes/class-rule-catalog.php:175
+msgid "The browser refuses to run the whole file, so every feature in it is broken."
+msgstr ""
+
+#: includes/class-rule-catalog.php:176
+msgid "Dynamic HTML written into the page"
+msgstr ""
+
+#: includes/class-rule-catalog.php:176
+msgid "innerHTML, outerHTML, insertAdjacentHTML and document.write turn text into live markup. If the text can contain anything from a visitor, it can run scripts (DOM-based XSS). Use textContent or build elements."
+msgstr ""
+
+#: includes/class-rule-catalog.php:177
+msgid "jQuery .html() with dynamic content"
+msgstr ""
+
+#: includes/class-rule-catalog.php:177
+msgid ".html() parses its argument as markup. Use .text() unless the value is trusted HTML."
+msgstr ""
+
+#: includes/class-rule-catalog.php:178
+msgid "JavaScript runs text as code"
+msgstr ""
+
+#: includes/class-rule-catalog.php:178
+msgid "eval(), new Function() and string arguments to setTimeout or setInterval execute text as code."
+msgstr ""
+
+#: includes/class-rule-catalog.php:179
+msgid "JavaScript uses == or != instead of === or !=="
+msgstr ""
+
+#: includes/class-rule-catalog.php:179
+msgid "The WordPress JavaScript standard requires === and !==, because loose comparison converts types first."
+msgstr ""
+
+#: includes/class-rule-catalog.php:180
+msgid "console logging left in"
+msgstr ""
+
+#: includes/class-rule-catalog.php:180
+msgid "Debug output is shipped to every visitor."
+msgstr ""
+
+#: includes/class-rule-catalog.php:181
+msgid "debugger statement left in"
+msgstr ""
+
+#: includes/class-rule-catalog.php:181
+msgid "Pauses the page for anyone with developer tools open."
+msgstr ""
+
+#: includes/class-rule-catalog.php:182
+msgid "JavaScript indented with spaces"
+msgstr ""
+
+#: includes/class-rule-catalog.php:182
+msgid "The WordPress JavaScript standard indents with tabs."
+msgstr ""
+
+#: includes/class-rule-catalog.php:248
+msgid "Code style that differs from the WordPress Coding Standards."
+msgstr ""
+
+#: includes/class-scanner.php:118
+msgid "Could not record the scan in the database."
+msgstr ""
+
+#: includes/class-site-health.php:25
+msgid "Theme code health"
+msgstr ""
+
+#: includes/class-site-health.php:41
+#: assets/admin.js:25
+msgid "Security"
+msgstr ""
+
+#: includes/class-site-health.php:48
+msgid "Open Code Health"
+msgstr ""
+
+#: includes/class-site-health.php:59
+msgid "Your active theme has not been scanned"
+msgstr ""
+
+#: includes/class-site-health.php:60
+msgid "Scan the theme to find security holes and errors in its code."
+msgstr ""
+
+#. translators: %d: number of issues.
+#: includes/class-site-health.php:71
+#, php-format
+msgid "Your theme has %d critical code problem"
+msgid_plural "Your theme has %d critical code problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of issues.
+#: includes/class-site-health.php:75
+#, php-format
+msgid "Your theme has %d high-severity code problem"
+msgid_plural "Your theme has %d high-severity code problems"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-site-health.php:77
+msgid "No critical or high-severity problems in your theme code"
+msgstr ""
+
+#. translators: 1: score, 2: date.
+#: includes/class-site-health.php:83
+#, php-format
+msgid "Code health score %1$d out of 100, from the scan on %2$s."
+msgstr ""
+
+#: includes/class-theme-inventory.php:230
+msgid "Child theme"
+msgstr ""
+
+#: includes/class-theme-inventory.php:231
+msgid "Your own layer on top of the parent theme. Changes here survive parent theme updates."
+msgstr ""
+
+#: includes/class-theme-inventory.php:238
+msgid "From WordPress.org"
+msgstr ""
+
+#: includes/class-theme-inventory.php:239
+msgid "Updates replace every file. Report problems to the theme author, and keep your own changes in a child theme."
+msgstr ""
+
+#: includes/class-theme-inventory.php:246
+msgid "Updated by its vendor"
+msgstr ""
+
+#: includes/class-theme-inventory.php:247
+msgid "This theme updates from its own server. Updates replace every file, so report problems to the vendor and keep your own changes in a child theme."
+msgstr ""
+
+#: includes/class-theme-inventory.php:254
+msgid "Origin not checked yet"
+msgstr ""
+
+#: includes/class-theme-inventory.php:255
+msgid "WordPress has not checked for theme updates yet, so Goldseam cannot tell where this theme came from."
+msgstr ""
+
+#: includes/class-theme-inventory.php:261
+msgid "Custom or bought elsewhere"
+msgstr ""
+
+#: includes/class-theme-inventory.php:262
+msgid "Not listed on WordPress.org. If it was built for this site, you own the code. If you bought it, the vendor's updates will replace every file."
+msgstr ""
+
+#: includes/engines/class-css-engine.php:135
+msgid "This rule has no declarations."
+msgstr ""
+
+#. translators: 1: CSS property, 2: line number.
+#: includes/engines/class-css-engine.php:152
+#, php-format
+msgid "%1$s is already set to the same value on line %2$d."
+msgstr ""
+
+#. translators: 1: prefixed property, 2: standard property.
+#: includes/engines/class-css-engine.php:162
+#, php-format
+msgid "%1$s can be removed; browsers use %2$s."
+msgstr ""
+
+#: includes/engines/class-css-engine.php:188
+msgid "Stylesheet loaded with @import."
+msgstr ""
+
+#. translators: 1: colour as written, 2: preferred form.
+#: includes/engines/class-css-engine.php:206
+#, php-format
+msgid "#%1$s should be written #%2$s."
+msgstr ""
+
+#. translators: %d: number of lines.
+#: includes/engines/class-css-engine.php:217
+#: includes/engines/class-js-engine.php:267
+#, php-format
+msgid "%d line is indented with spaces."
+msgid_plural "%d lines are indented with spaces."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count.
+#: includes/engines/class-css-engine.php:227
+#, php-format
+msgid "!important is used %d times in this file."
+msgstr ""
+
+#: includes/engines/class-js-engine.php:155
+msgid "debugger statement."
+msgstr ""
+
+#. translators: %s: property name.
+#: includes/engines/class-js-engine.php:163
+#, php-format
+msgid "A computed value is assigned to %s."
+msgstr ""
+
+#. translators: 1: operator used, 2: strict operator.
+#: includes/engines/class-js-engine.php:177
+#, php-format
+msgid "Uses %1$s; the standard requires %2$s."
+msgstr ""
+
+#: includes/engines/class-js-engine.php:186
+msgid "new Function() builds code from text."
+msgstr ""
+
+#: includes/engines/class-js-engine.php:211
+msgid "eval() runs text as code."
+msgstr ""
+
+#. translators: %s: function name.
+#: includes/engines/class-js-engine.php:217
+#, php-format
+msgid "%s() is given code as a string."
+msgstr ""
+
+#. translators: %s: console method.
+#: includes/engines/class-js-engine.php:226
+#, php-format
+msgid "console.%s() call."
+msgstr ""
+
+#: includes/engines/class-js-engine.php:231
+msgid "document.write() inserts markup."
+msgstr ""
+
+#: includes/engines/class-js-engine.php:236
+msgid "insertAdjacentHTML() is given a computed value."
+msgstr ""
+
+#: includes/engines/class-js-engine.php:241
+msgid ".html() is given a computed value."
+msgstr ""
+
+#. translators: 1: function name, 2: PHP version it was removed in, 3: server PHP version, 4: replacement.
+#: includes/engines/class-php-rules-engine.php:219
+#, php-format
+msgid "%1$s() was removed in PHP %2$s. This server runs PHP %3$s. Use %4$s."
+msgstr ""
+
+#. translators: 1: function name, 2: replacement.
+#: includes/engines/class-php-rules-engine.php:232
+#, php-format
+msgid "%1$s() is deprecated in current PHP versions. Use %2$s."
+msgstr ""
+
+#: includes/engines/class-php-rules-engine.php:275
+#: includes/engines/class-php-rules-engine.php:313
+msgid "Request data is printed without escaping."
+msgstr ""
+
+#: includes/engines/class-php-rules-engine.php:285
+msgid "The path given to include or require is built from request data."
+msgstr ""
+
+#. translators: %s: function name.
+#: includes/engines/class-php-rules-engine.php:304
+#, php-format
+msgid "The template name given to %s() is built from request data."
+msgstr ""
+
+#. translators: %s: function name.
+#: includes/engines/class-php-rules-engine.php:321
+#, php-format
+msgid "%s() receives request data."
+msgstr ""
+
+#. translators: %s: decoder function name.
+#: includes/engines/class-php-rules-engine.php:411
+#, php-format
+msgid "Text decoded with %s() is executed as PHP."
+msgstr ""
+
+#. translators: 1: hook names, 2: function name.
+#: includes/engines/class-php-rules-engine.php:552
+#, php-format
+msgid "Hooked to %1$s and calls %2$s() with no permission check."
+msgstr ""
+
+#. translators: 1: hook names, 2: function name.
+#: includes/engines/class-php-rules-engine.php:562
+#, php-format
+msgid "Hooked to %1$s and calls %2$s() without current_user_can()."
+msgstr ""
+
+#. translators: 1: hook names, 2: function name.
+#: includes/engines/class-php-rules-engine.php:571
+#, php-format
+msgid "Hooked to %1$s and calls %2$s() without verifying a nonce."
+msgstr ""
+
+#. translators: 1: function name, 2: line count.
+#: includes/engines/class-php-rules-engine.php:595
+#, php-format
+msgid "%1$s() is %2$d lines long."
+msgstr ""
+
+#. translators: 1: parser message, 2: PHP version.
+#: includes/engines/class-php-syntax-engine.php:49
+#, php-format
+msgid "%1$s (checked against PHP %2$s)"
+msgstr ""
+
+#: includes/monitor/class-browser-ingest.php:60
+msgid "Browser error reporting is switched off."
+msgstr ""
+
+#: includes/monitor/class-browser-ingest.php:64
+msgid "Reports are accepted only from this site."
+msgstr ""
+
+#: includes/monitor/class-browser-ingest.php:69
+msgid "Report too large."
+msgstr ""
+
+#: includes/monitor/class-browser-ingest.php:74
+msgid "Malformed report."
+msgstr ""
+
+#: includes/monitor/class-browser-ingest.php:80
+msgid "Too many reports."
+msgstr ""
+
+#: includes/monitor/class-issues-api.php:214
+msgid "That issue no longer exists."
+msgstr ""
+
+#: assets/admin.js:19
+msgid "Critical"
+msgstr ""
+
+#: assets/admin.js:20
+msgid "High"
+msgstr ""
+
+#: assets/admin.js:21
+msgid "Medium"
+msgstr ""
+
+#: assets/admin.js:22
+msgid "Low"
+msgstr ""
+
+#: assets/admin.js:26
+msgid "Errors"
+msgstr ""
+
+#: assets/admin.js:27
+msgid "Structure"
+msgstr ""
+
+#: assets/admin.js:28
+msgid "Standards"
+msgstr ""
+
+#: assets/admin.js:31
+msgid "Formatting only"
+msgstr ""
+
+#: assets/admin.js:32
+msgid "Code change, needs review"
+msgstr ""
+
+#: assets/admin.js:33
+msgid "Needs your decision"
+msgstr ""
+
+#: assets/admin.js:36
+msgid "Whitespace and layout. Correcting it cannot change what the code does."
+msgstr ""
+
+#: assets/admin.js:37
+msgid "Correcting it changes what the code does, so whoever makes the change should read it and test the page afterwards."
+msgstr ""
+
+#: assets/admin.js:38
+msgid "The right correction depends on how the site is meant to work. Someone who knows the site has to decide."
+msgstr ""
+
+#: assets/admin.js:41
+msgid "Minified or bundled"
+msgstr ""
+
+#: assets/admin.js:42
+msgid "Larger than 512 KB"
+msgstr ""
+
+#: assets/admin.js:43
+msgid "Not readable"
+msgstr ""
+
+#: assets/admin.js:115
+msgid "The request failed. Check your connection and try again."
+msgstr ""
+
+#: assets/admin.js:184
+msgid "Scan finished."
+msgstr ""
+
+#. translators: %s: error message.
+#: assets/admin.js:188
+#, js-format
+msgid "The scan stopped: %s You can start it again; files already checked are not checked twice."
+msgstr ""
+
+#: assets/admin.js:224
+msgid "Findings ignored."
+msgstr ""
+
+#: assets/admin.js:224
+msgid "Findings reopened."
+msgstr ""
+
+#: assets/admin.js:316
+msgid "Code Health sections"
+msgstr ""
+
+#: assets/admin.js:317
+msgid "Overview"
+msgstr ""
+
+#: assets/admin.js:318
+msgid "Findings"
+msgstr ""
+
+#: assets/admin.js:319
+msgid "Scan details"
+msgstr ""
+
+#. translators: %d: percent complete.
+#: assets/admin.js:372
+#, js-format
+msgid "Scanning… %d%%"
+msgstr ""
+
+#: assets/admin.js:375
+msgid "Scan again"
+msgstr ""
+
+#: assets/admin.js:405
+msgid "Scan progress"
+msgstr ""
+
+#. translators: 1: files checked, 2: total files.
+#: assets/admin.js:414
+#, js-format
+msgid "%1$d of %2$d files checked. You can leave this page; the scan continues when you come back."
+msgstr ""
+
+#. translators: %d: score from 0 to 100.
+#: assets/admin.js:446
+#, js-format
+msgid "Code health score %d out of 100"
+msgstr ""
+
+#: assets/admin.js:448
+msgid "of 100"
+msgstr ""
+
+#. translators: %s: date and time of the scan.
+#: assets/admin.js:475
+#, js-format
+msgid "Scan %s"
+msgstr ""
+
+#: assets/admin.js:479
+msgid "The scan reads every PHP, CSS and JavaScript file in your active theme, and its parent theme if it has one. It usually takes under a minute and does not change anything."
+msgstr ""
+
+#: assets/admin.js:491
+msgid "No open findings"
+msgstr ""
+
+#. translators: %d: number of critical problems.
+#: assets/admin.js:493
+#, js-format
+msgid "%d critical problem needs attention first"
+msgid_plural "%d critical problems need attention first"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of high-severity problems.
+#: assets/admin.js:495
+#, js-format
+msgid "%d high-severity problem to review"
+msgid_plural "%d high-severity problems to review"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:497
+msgid "No critical or high-severity problems"
+msgstr ""
+
+#. translators: 1: theme name and version, 2: date, 3: file count.
+#: assets/admin.js:518
+#, js-format
+msgid "%1$s · scanned %2$s · %3$d files"
+msgstr ""
+
+#: assets/admin.js:524
+msgid "The active theme or its version has changed since this scan. Scan again to see current results."
+msgstr ""
+
+#. translators: 1: number of issues, 2: severity name.
+#: assets/admin.js:539
+#, js-format
+msgid "%1$d open %2$s-severity issues. Show them."
+msgstr ""
+
+#: assets/admin.js:549
+msgid "Review findings"
+msgstr ""
+
+#: assets/admin.js:551
+msgid "Download CSV"
+msgstr ""
+
+#: assets/admin.js:557
+msgid "How the score works"
+msgstr ""
+
+#: assets/admin.js:561
+msgid "Each open issue type costs points: critical 15, high 8, medium 3. Low-severity issues cost 1 point each, up to 10 in total, so formatting alone cannot sink the score. Ignored findings do not count."
+msgstr ""
+
+#: assets/admin.js:580
+msgid "Fix first"
+msgstr ""
+
+#. translators: %d: number of further items.
+#: assets/admin.js:598
+#, js-format
+msgid "+%d more"
+msgstr ""
+
+#: assets/admin.js:604
+msgid "Nothing above low severity is open."
+msgstr ""
+
+#: assets/admin.js:627
+msgid "Who owns this code"
+msgstr ""
+
+#: assets/admin.js:629
+msgid "Goldseam only reads files. It has not changed anything in your theme."
+msgstr ""
+
+#: assets/admin.js:677
+msgid "No scan yet."
+msgstr ""
+
+#: assets/admin.js:680
+msgid "Loading findings…"
+msgstr ""
+
+#: assets/admin.js:696
+#: assets/admin.js:1446
+msgid "Status"
+msgstr ""
+
+#: assets/admin.js:697
+#: assets/admin.js:1123
+msgid "Open"
+msgstr ""
+
+#: assets/admin.js:697
+#: assets/admin.js:1125
+msgid "Ignored"
+msgstr ""
+
+#: assets/admin.js:716
+msgid "Severity"
+msgstr ""
+
+#: assets/admin.js:716
+msgid "All severities"
+msgstr ""
+
+#: assets/admin.js:717
+msgid "Type"
+msgstr ""
+
+#: assets/admin.js:717
+msgid "All types"
+msgstr ""
+
+#: assets/admin.js:718
+msgid "Language"
+msgstr ""
+
+#: assets/admin.js:718
+msgid "All files"
+msgstr ""
+
+#: assets/admin.js:726
+msgid "No open findings match these filters."
+msgstr ""
+
+#: assets/admin.js:727
+msgid "Nothing ignored yet. When you ignore a finding, it moves here with your reason."
+msgstr ""
+
+#. translators: %d: number of places in the code.
+#: assets/admin.js:751
+#, js-format
+msgid "%d place"
+msgid_plural "%d places"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of files.
+#: assets/admin.js:753
+#: assets/admin.js:860
+#, js-format
+msgid "%d file"
+msgid_plural "%d files"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:777
+msgid "What was checked"
+msgstr ""
+
+#: assets/admin.js:781
+msgid "Syntax for your PHP version, functions removed from PHP, WordPress Coding Standards (security, database, escaping, nonces), request data reaching includes, output and unserialize(), AJAX handlers without checks, complexity."
+msgstr ""
+
+#: assets/admin.js:782
+msgid "Parse errors, duplicate properties, obsolete vendor prefixes, @import, empty rules, colour format, indentation, heavy !important use."
+msgstr ""
+
+#: assets/admin.js:783
+msgid "Syntax, HTML written into the page, code built from strings, loose comparisons, console and debugger statements, indentation."
+msgstr ""
+
+#: assets/admin.js:788
+msgid "CSS and JavaScript are checked against a subset of the WordPress standards that runs in PHP. The full official rule sets need Node.js tools that most hosting does not provide."
+msgstr ""
+
+#. translators: %d: number of files.
+#: assets/admin.js:796
+#, js-format
+msgid "%d file skipped"
+msgid_plural "%d files skipped"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:797
+msgid "Minified, bundled and very large files are usually third-party libraries. Folders named vendor and node_modules are not read at all."
+msgstr ""
+
+#: assets/admin.js:809
+msgid "Files the scanner could not finish"
+msgstr ""
+
+#: assets/admin.js:810
+msgid "Results for these files may be incomplete."
+msgstr ""
+
+#: assets/admin.js:817
+msgid "Environment"
+msgstr ""
+
+#: assets/admin.js:821
+msgid "PHP"
+msgstr ""
+
+#: assets/admin.js:822
+#: assets/admin.js:1132
+msgid "WordPress"
+msgstr ""
+
+#: assets/admin.js:824
+msgid "Command line"
+msgstr ""
+
+#: assets/admin.js:826
+msgid "Bundled analysis libraries"
+msgstr ""
+
+#: assets/admin.js:838
+msgid "Help and support"
+msgstr ""
+
+#: assets/admin.js:842
+msgid "User manual:"
+msgstr ""
+
+#: assets/admin.js:848
+msgid "Email:"
+msgstr ""
+
+#: assets/admin.js:851
+msgid "Include your WordPress and PHP versions (shown above), your theme name and the exact message you see."
+msgstr ""
+
+#: assets/admin.js:897
+#: assets/admin.js:1878
+msgid "Close"
+msgstr ""
+
+#: assets/admin.js:900
+msgid "Why it matters"
+msgstr ""
+
+#: assets/admin.js:910
+msgid "Rule:"
+msgstr ""
+
+#: assets/admin.js:911
+#: assets/admin.js:1774
+msgid "Where"
+msgstr ""
+
+#. translators: %s: the reason given for ignoring.
+#: assets/admin.js:995
+#, js-format
+msgid "Ignored: %s"
+msgstr ""
+
+#: assets/admin.js:1012
+msgid "Hide code"
+msgstr ""
+
+#: assets/admin.js:1012
+msgid "Show code"
+msgstr ""
+
+#: assets/admin.js:1020
+msgid "None of these are ignored."
+msgstr ""
+
+#: assets/admin.js:1020
+msgid "All of these are ignored."
+msgstr ""
+
+#: assets/admin.js:1024
+msgid "Showing the first 500 places. Download the CSV for the full list."
+msgstr ""
+
+#: assets/admin.js:1032
+msgid "Loading code…"
+msgstr ""
+
+#. translators: %d: line number.
+#: assets/admin.js:1039
+#: assets/admin.js:1731
+#, js-format
+msgid "Code around line %d"
+msgstr ""
+
+#. translators: %d: number of selected places.
+#: assets/admin.js:1055
+#, js-format
+msgid "Ignore %d selected place"
+msgid_plural "Ignore %d selected places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1056
+msgid "Ignore this place"
+msgid_plural "Ignore all %d places"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of selected places.
+#: assets/admin.js:1060
+#, js-format
+msgid "Reopen %d selected place"
+msgid_plural "Reopen %d selected places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1061
+msgid "Reopen this place"
+msgid_plural "Reopen all %d places"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1073
+msgid "For example: value is escaped in the helper that builds it"
+msgstr ""
+
+#: assets/admin.js:1082
+msgid "Why is this safe to ignore? The reason is kept with the finding."
+msgstr ""
+
+#: assets/admin.js:1094
+msgid "Write a short reason first."
+msgstr ""
+
+#: assets/admin.js:1100
+msgid "Ignore with this reason"
+msgstr ""
+
+#: assets/admin.js:1115
+msgid "Fatal"
+msgstr ""
+
+#: assets/admin.js:1116
+msgid "Error"
+msgstr ""
+
+#: assets/admin.js:1117
+msgid "Warning"
+msgstr ""
+
+#: assets/admin.js:1118
+msgid "Notice"
+msgstr ""
+
+#: assets/admin.js:1119
+msgid "Deprecated"
+msgstr ""
+
+#: assets/admin.js:1124
+msgid "Resolved"
+msgstr ""
+
+#: assets/admin.js:1128
+msgid "Plugin"
+msgstr ""
+
+#: assets/admin.js:1129
+msgid "Must-use plugin"
+msgstr ""
+
+#: assets/admin.js:1130
+#: assets/admin.js:1833
+msgid "Theme"
+msgstr ""
+
+#: assets/admin.js:1131
+msgid "Drop-in"
+msgstr ""
+
+#: assets/admin.js:1133
+msgid "This site's pages"
+msgstr ""
+
+#: assets/admin.js:1134
+msgid "External script"
+msgstr ""
+
+#: assets/admin.js:1135
+msgid "Unknown"
+msgstr ""
+
+#: assets/admin.js:1139
+msgid "Front-end page"
+msgstr ""
+
+#: assets/admin.js:1140
+msgid "Admin screen"
+msgstr ""
+
+#: assets/admin.js:1141
+msgid "REST API"
+msgstr ""
+
+#: assets/admin.js:1142
+msgid "Ajax request"
+msgstr ""
+
+#: assets/admin.js:1143
+msgid "Scheduled task (WP-Cron)"
+msgstr ""
+
+#: assets/admin.js:1144
+msgid "WP-CLI command"
+msgstr ""
+
+#: assets/admin.js:1182
+msgid "just now"
+msgstr ""
+
+#. translators: %d: number of issues.
+#: assets/admin.js:1249
+#, js-format
+msgid "%d issue marked as resolved."
+msgid_plural "%d issues marked as resolved."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of issues.
+#: assets/admin.js:1250
+#, js-format
+msgid "%d issue ignored."
+msgid_plural "%d issues ignored."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of issues.
+#: assets/admin.js:1251
+#, js-format
+msgid "%d issue reopened."
+msgid_plural "%d issues reopened."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1276
+msgid "Issues sections"
+msgstr ""
+
+#: assets/admin.js:1278
+msgid "Settings"
+msgstr ""
+
+#: assets/admin.js:1376
+msgid "Open issues by cause"
+msgstr ""
+
+#. translators: %d: number of open issues.
+#: assets/admin.js:1397
+#, js-format
+msgid "%d issue"
+msgid_plural "%d issues"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1417
+msgid "No errors recorded yet"
+msgstr ""
+
+#: assets/admin.js:1418
+msgid "Goldseam records PHP errors and, if turned on in Settings, browser errors as they happen on your site. They appear here, grouped by the plugin or theme that caused them."
+msgstr ""
+
+#: assets/admin.js:1427
+msgid "Search messages and code"
+msgstr ""
+
+#: assets/admin.js:1473
+msgid "Search issues"
+msgstr ""
+
+#: assets/admin.js:1475
+msgid "Search"
+msgstr ""
+
+#: assets/admin.js:1478
+msgid "Level"
+msgstr ""
+
+#: assets/admin.js:1478
+msgid "All levels"
+msgstr ""
+
+#: assets/admin.js:1479
+msgid "Where it happened"
+msgstr ""
+
+#: assets/admin.js:1479
+msgid "Server and browser"
+msgstr ""
+
+#: assets/admin.js:1479
+#: assets/admin.js:1774
+msgid "Server (PHP)"
+msgstr ""
+
+#: assets/admin.js:1479
+msgid "Browser (JavaScript)"
+msgstr ""
+
+#. translators: %s: plugin or theme, e.g. "Plugin: shop".
+#: assets/admin.js:1486
+#, js-format
+msgid "Showing issues caused by %s."
+msgstr ""
+
+#: assets/admin.js:1490
+msgid "Show all causes"
+msgstr ""
+
+#. translators: %d: number of selected issues.
+#: assets/admin.js:1511
+#, js-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1512
+msgid "Select all on this page"
+msgstr ""
+
+#: assets/admin.js:1526
+msgid "No issues match these filters."
+msgstr ""
+
+#: assets/admin.js:1528
+msgid "No open issues. New errors will appear here as soon as they happen."
+msgstr ""
+
+#: assets/admin.js:1529
+msgid "Nothing resolved yet. When you mark an issue as resolved, it moves here and reopens if the error comes back."
+msgstr ""
+
+#: assets/admin.js:1530
+msgid "Nothing ignored. Ignored issues stay here even if the error happens again."
+msgstr ""
+
+#: assets/admin.js:1544
+msgid "Clear filters"
+msgstr ""
+
+#: assets/admin.js:1554
+msgid "Mark as resolved"
+msgstr ""
+
+#: assets/admin.js:1554
+#: assets/admin.js:1555
+msgid "Ignore"
+msgstr ""
+
+#: assets/admin.js:1555
+msgid "Reopen"
+msgstr ""
+
+#: assets/admin.js:1556
+msgid "Stop ignoring"
+msgstr ""
+
+#. translators: %s: issue title.
+#: assets/admin.js:1593
+#, js-format
+msgid "Select: %s"
+msgstr ""
+
+#: assets/admin.js:1613
+#: assets/admin.js:1807
+msgid "Browser"
+msgstr ""
+
+#: assets/admin.js:1614
+#: assets/admin.js:1875
+msgid "Came back after being resolved"
+msgstr ""
+
+#. translators: %d: number of times the error happened.
+#: assets/admin.js:1620
+#, js-format
+msgid "Seen %d time"
+msgid_plural "Seen %d times"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: relative time, e.g. "5 minutes ago".
+#: assets/admin.js:1624
+#, js-format
+msgid "last %s"
+msgstr ""
+
+#: assets/admin.js:1645
+msgid "Pages"
+msgstr ""
+
+#: assets/admin.js:1646
+msgid "Previous page"
+msgstr ""
+
+#. translators: 1: current page, 2: number of pages.
+#: assets/admin.js:1652
+#, js-format
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: assets/admin.js:1657
+msgid "Next page"
+msgstr ""
+
+#: assets/admin.js:1700
+msgid "(top level)"
+msgstr ""
+
+#: assets/admin.js:1721
+msgid "Show only plugin and theme code"
+msgstr ""
+
+#. translators: %d: number of hidden stack frames.
+#: assets/admin.js:1722
+#, js-format
+msgid "Show %d more frame from WordPress and libraries"
+msgid_plural "Show %d more frames from WordPress and libraries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/admin.js:1769
+msgid "Caused by"
+msgstr ""
+
+#: assets/admin.js:1770
+msgid "Version"
+msgstr ""
+
+#: assets/admin.js:1770
+#: assets/admin.js:1807
+#: assets/admin.js:1808
+#: assets/admin.js:1809
+msgid "Not known"
+msgstr ""
+
+#: assets/admin.js:1771
+msgid "Times seen"
+msgstr ""
+
+#: assets/admin.js:1772
+msgid "First seen"
+msgstr ""
+
+#: assets/admin.js:1773
+msgid "Last seen"
+msgstr ""
+
+#: assets/admin.js:1774
+#: assets/admin.js:1803
+msgid "Visitor's browser"
+msgstr ""
+
+#: assets/admin.js:1778
+msgid "What happened"
+msgstr ""
+
+#: assets/admin.js:1784
+msgid "Older"
+msgstr ""
+
+#. translators: 1: sample number, 2: number of samples, 3: date.
+#: assets/admin.js:1790
+#, js-format
+msgid "Example %1$d of %2$d, %3$s"
+msgstr ""
+
+#: assets/admin.js:1796
+msgid "Newer"
+msgstr ""
+
+#: assets/admin.js:1800
+msgid "Where in the code"
+msgstr ""
+
+#: assets/admin.js:1808
+msgid "System"
+msgstr ""
+
+#: assets/admin.js:1809
+msgid "Device"
+msgstr ""
+
+#: assets/admin.js:1815
+msgid "Request"
+msgstr ""
+
+#: assets/admin.js:1819
+msgid "Page"
+msgstr ""
+
+#: assets/admin.js:1820
+msgid "Kind of request"
+msgstr ""
+
+#: assets/admin.js:1821
+msgid "Visitor"
+msgstr ""
+
+#: assets/admin.js:1821
+msgid "Not logged in"
+msgstr ""
+
+#: assets/admin.js:1827
+msgid "Site"
+msgstr ""
+
+#: assets/admin.js:1880
+msgid "Issue"
+msgstr ""
+
+#: assets/admin.js:1935
+msgid "Keep issues for a number of days between 1 and 365."
+msgstr ""
+
+#: assets/admin.js:1952
+msgid "Settings saved."
+msgstr ""
+
+#: assets/admin.js:1960
+msgid "What to record"
+msgstr ""
+
+#: assets/admin.js:1961
+msgid "Record browser errors"
+msgstr ""
+
+#: assets/admin.js:1961
+msgid "Adds a small script to every page that reports JavaScript errors from visitors' browsers. It sends no personal data: no IP address, no cookies, no form values."
+msgstr ""
+
+#: assets/admin.js:1962
+msgid "Wait for visitor consent"
+msgstr ""
+
+#: assets/admin.js:1962
+msgid "Only record browser errors after a visitor allows statistics cookies in your consent banner. Needs a consent plugin that supports the WP Consent API."
+msgstr ""
+
+#: assets/admin.js:1963
+msgid "Record deprecation notices"
+msgstr ""
+
+#: assets/admin.js:1963
+msgid "Warnings that code uses something PHP or WordPress will remove later. Useful before an upgrade, noisy the rest of the time."
+msgstr ""
+
+#: assets/admin.js:1964
+msgid "How long to keep issues"
+msgstr ""
+
+#: assets/admin.js:1968
+msgid "Keep issues for"
+msgstr ""
+
+#: assets/admin.js:1968
+msgid "days"
+msgstr ""
+
+#: assets/admin.js:1969
+msgid "Issues not seen for this long are deleted once a day, with their examples. Between 1 and 365 days."
+msgstr ""
+
+#: assets/admin.js:1971
+msgid "Save settings"
+msgstr ""

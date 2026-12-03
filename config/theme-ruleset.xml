@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<ruleset name="Goldseam theme scan">
+	<description>WordPress-Extra plus structure metrics, tuned for scanning an installed theme.</description>
+
+	<rule ref="WordPress-Extra">
+		<!-- Shells out to `php -l`. Goldseam checks syntax with PHP-Parser instead. -->
+		<exclude name="Generic.PHP.Syntax"/>
+		<!-- Theme template names (content-search.php, 404.php) are set by the template hierarchy. -->
+		<exclude name="WordPress.Files.FileName"/>
+		<!-- Plugin-only rule. -->
+		<exclude name="WordPress.Security.PluginMenuSlug"/>
+	</rule>
+
+	<!-- Part of the full "WordPress" standard but not of WordPress-Extra. -->
+	<rule ref="WordPress.Security.ValidatedSanitizedInput"/>
+	<rule ref="WordPress.DB.DirectDatabaseQuery"/>
+	<rule ref="WordPress.DB.SlowDBQuery"/>
+
+	<!-- Poor structure: functions that are too complex or too deeply nested to maintain safely. -->
+	<rule ref="Generic.Metrics.CyclomaticComplexity">
+		<properties>
+			<property name="complexity" value="15"/>
+			<property name="absoluteComplexity" value="30"/>
+		</properties>
+	</rule>
+	<rule ref="Generic.Metrics.NestingLevel">
+		<properties>
+			<property name="nestingLevel" value="5"/>
+			<property name="absoluteNestingLevel" value="8"/>
+		</properties>
+	</rule>
+
+	<!-- eval() is never needed in a theme. -->
+	<rule ref="Squiz.PHP.Eval"/>
+</ruleset>

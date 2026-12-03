@@ -1,0 +1,21 @@
+# Dependencies: install with `composer install --no-dev`
+/vendor/
+/node_modules/
+
+# Build output
+/dist/
+*.zip
+
+# Tooling caches
+.phpunit.result.cache
+.phpcs-cache
+*.log
+
+# Local and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+.env
+.env.*
