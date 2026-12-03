@@ -19,3 +19,4 @@ Thumbs.db
 *.swp
 .env
 .env.*
+/tests/e2e/screenshots/

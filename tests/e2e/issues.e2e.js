@@ -1,19 +1,25 @@
 /**
  * End-to-end test of the Issues screen against the local test site.
- * Run: NODE_PATH=/home/claude/uitest/node_modules node tests/e2e/issues.e2e.js
+ * Run: node tests/e2e/issues.e2e.js (needs puppeteer-core installed)
+ * Settings: GOLDSEAM_E2E_SITE (default http://127.0.0.1:8099), CHROME_PATH (default /usr/bin/google-chrome),
+ * GOLDSEAM_E2E_SHOTS (screenshot folder, default tests/e2e/screenshots).
+ * The site needs a test-only login helper that signs in as an administrator at /?autologin=1.
  * Needs: the test site on 127.0.0.1:8099 with the autologin mu-plugin, and seed-issues.php run.
  */
 const assert = require( 'node:assert/strict' );
 const puppeteer = require( 'puppeteer-core' );
-const BASE = 'http://127.0.0.1:8099/wp-admin/admin.php?page=goldseam';
+const SITE = process.env.GOLDSEAM_E2E_SITE || 'http://127.0.0.1:8099';
+const BASE = SITE + '/wp-admin/admin.php?page=goldseam';
+const SHOTS = process.env.GOLDSEAM_E2E_SHOTS || require( 'node:path' ).join( __dirname, 'screenshots' );
+require( 'node:fs' ).mkdirSync( SHOTS, { recursive: true } );
 
 ( async () => {
-	const browser = await puppeteer.launch( { executablePath: '/usr/bin/google-chrome', args: [ '--no-sandbox' ], headless: 'new' } );
+	const browser = await puppeteer.launch( { executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: [ '--no-sandbox' ], headless: 'new' } );
 	const page = await browser.newPage();
 	const errors = [];
 	page.on( 'pageerror', ( e ) => errors.push( e.message ) );
 	await page.setViewport( { width: 1280, height: 900 } );
-	await page.goto( 'http://127.0.0.1:8099/?autologin=1', { waitUntil: 'networkidle0' } );
+	await page.goto( SITE + '/?autologin=1', { waitUntil: 'networkidle0' } );
 	await page.goto( BASE, { waitUntil: 'networkidle0' } );
 	const step = async ( name, fn ) => {
 		await fn();
@@ -69,7 +75,7 @@ const BASE = 'http://127.0.0.1:8099/wp-admin/admin.php?page=goldseam';
 		assert.match( text, /class-cart\.php/ );
 		assert.match( text, /shop@2\.3\.0/ );
 		assert.ok( await page.$( '.gs-sheet .gs-code-line.is-hit' ) );
-		await page.screenshot( { path: '/home/claude/uitest/issues-detail.png' } );
+		await page.screenshot( { path: SHOTS + '/issues-detail.png' } );
 		await page.keyboard.press( 'Escape' );
 		await page.waitForFunction( () => ! document.querySelector( '.gs-sheet' ) );
 		const focused = await page.evaluate( () => document.activeElement.classList.contains( 'gs-row' ) );
@@ -90,7 +96,7 @@ const BASE = 'http://127.0.0.1:8099/wp-admin/admin.php?page=goldseam';
 	} );
 
 	await step( 'bulk resolve two issues', async () => {
-		await page.screenshot( { path: '/home/claude/uitest/issues-list.png', fullPage: true } );
+		await page.screenshot( { path: SHOTS + '/issues-list.png', fullPage: true } );
 		await page.click( '.gs-issue:nth-child(1) input[type=checkbox]' );
 		await page.click( '.gs-issue:nth-child(2) input[type=checkbox]' );
 		const keptFocus = await page.evaluate( () => document.activeElement === document.querySelector( '.gs-issue:nth-child(2) input[type=checkbox]' ) );
@@ -121,7 +127,7 @@ const BASE = 'http://127.0.0.1:8099/wp-admin/admin.php?page=goldseam';
 		await page.click( '#gs-set-deprecated' );
 		await page.click( '#gs-save-settings' );
 		await page.waitForFunction( () => /Settings saved/.test( document.querySelector( '.gs-app' ).textContent ) );
-		await page.screenshot( { path: '/home/claude/uitest/issues-settings.png', fullPage: true } );
+		await page.screenshot( { path: SHOTS + '/issues-settings.png', fullPage: true } );
 		await page.reload( { waitUntil: 'networkidle0' } );
 		await page.click( '#gs-tab-settings' );
 		await page.waitForSelector( '#gs-set-retention' );
@@ -134,7 +140,7 @@ const BASE = 'http://127.0.0.1:8099/wp-admin/admin.php?page=goldseam';
 		await page.waitForSelector( '.gs-issue' );
 		const wide = await page.evaluate( () => document.documentElement.scrollWidth > window.innerWidth + 1 );
 		assert.equal( wide, false );
-		await page.screenshot( { path: '/home/claude/uitest/issues-mobile.png', fullPage: true } );
+		await page.screenshot( { path: SHOTS + '/issues-mobile.png', fullPage: true } );
 	} );
 
 	assert.deepEqual( errors, [] );

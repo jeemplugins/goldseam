@@ -145,9 +145,14 @@ Tests (PHPUnit 9.6; the integration suite needs a WordPress install):
 
 ```bash
 phpunit --testsuite unit                                   # no WordPress needed
-GOLDSEAM_WP_LOAD=/path/to/wp-load.php phpunit --testsuite integration
+GOLDSEAM_WP_LOAD=/path/to/wp-load.php GOLDSEAM_WP_CLI="wp" sh tests/run-integration.sh
 node --test tests/js/browser.test.js                       # browser script
-NODE_PATH=... node tests/e2e/issues.e2e.js                 # Issues screen, needs a running site and Chrome
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs the PHP syntax check on PHP 7.4 to 8.4, the unit tests on PHP 7.4 and 8.3, PHPCS and the browser-script tests on every push and pull request to `main`.
+
+```bash
+GOLDSEAM_E2E_SITE=http://localhost:8080 node tests/e2e/issues.e2e.js   # Issues screen; needs a running site, Chrome and puppeteer-core
 ```
 
 For a release zip, leave out `tests/`, `phpunit.xml`, `phpcs.xml.dist` and `composer.*`, and remove from `vendor/`: test, docs and example folders, `bin/`, test fixtures (`*.inc`, `*.fixed`), dot files, and `dealerdirect/` (a Composer build plugin, not used at runtime). Keep every LICENSE file.

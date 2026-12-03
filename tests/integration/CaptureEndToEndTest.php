@@ -43,8 +43,11 @@ final class CaptureEndToEndTest extends TestCase {
 	 * @return string Output.
 	 */
 	private function wp( $code ) {
-		$cmd = sprintf(
-			'php /home/claude/wptest/wp-cli.phar --allow-root --path=%s eval %s 2>&1',
+		// WP-CLI command: set GOLDSEAM_WP_CLI (for example "php /path/to/wp-cli.phar"); defaults to "wp".
+		$wp_cli = getenv( 'GOLDSEAM_WP_CLI' ) ? getenv( 'GOLDSEAM_WP_CLI' ) : 'wp';
+		$cmd    = sprintf(
+			'%s --allow-root --path=%s eval %s 2>&1',
+			$wp_cli,
 			escapeshellarg( ABSPATH ),
 			escapeshellarg( 'require WP_PLUGIN_DIR . "/' . self::FIXTURE_SLUG . '/fixture.php"; ' . $code )
 		);

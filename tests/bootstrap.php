@@ -8,8 +8,6 @@
  * @package Goldseam
  */
 
-require '/home/claude/tools/phpunit/vendor/autoload.php';
-
 $goldseam_wp_load = getenv( 'GOLDSEAM_WP_LOAD' );
 
 if ( $goldseam_wp_load && in_array( 'integration', $GLOBALS['argv'], true ) ) {
