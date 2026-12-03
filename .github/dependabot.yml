@@ -17,5 +17,3 @@ updates:
           - "*"
     commit-message:
       prefix: "CI"
-    labels:
-      - "dependencies"
