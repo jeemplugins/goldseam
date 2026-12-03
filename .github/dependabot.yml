@@ -1,0 +1,21 @@
+# Keeps the GitHub Actions in .github/workflows up to date.
+# Dependabot opens one pull request a week when there are new releases, and keeps each
+# action pinned to a full commit SHA (with the version in the comment beside it).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "Asia/Kuwait"
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: "CI"
+    labels:
+      - "dependencies"
