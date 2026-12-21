@@ -77,4 +77,4 @@ jobs:
         with:
           node-version: "22"
       - name: Run browser script tests
-        run: node --test tests/js/browser.test.js
+        run: node --test tests/js/browser.test.js tests/js/admin.test.js
