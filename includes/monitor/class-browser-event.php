@@ -162,15 +162,15 @@ final class Browser_Event {
 		$name = substr( (string) $name, 0, 191 );
 
 		if ( '' !== $this->content_url && 0 === strpos( $bare, $this->content_url . '/' ) ) {
-			$rest      = substr( $bare, strlen( $this->content_url ) );
-			$candidate = $this->content_dir . $rest;
-			$decoded   = rawurldecode( $rest );
+			$rest                  = substr( $bare, strlen( $this->content_url ) );
+			$candidate             = $this->content_dir . $rest;
+			$decoded               = rawurldecode( $rest );
 			$attribution_candidate = $this->content_dir . ( ! preg_match( '#[\\\\\x00-\x1F\x7F]|%#', $decoded ) ? $decoded : $rest );
-			$attribution_safe = self::is_safe_attribution_path( $rest, $decoded );
-			$component = $this->resolver->resolve( $attribution_safe ? $attribution_candidate : $candidate );
-			$file      = $component['relative'];
-			$id        = $component['id'];
-			$in_app    = $component['in_app'];
+			$attribution_safe      = self::is_safe_attribution_path( $rest, $decoded );
+			$component             = $this->resolver->resolve( $attribution_safe ? $attribution_candidate : $candidate );
+			$file                  = $component['relative'];
+			$id                    = $component['id'];
+			$in_app                = $component['in_app'];
 			// The report comes from an anonymous visitor, so the URL is untrusted. Source lines
 			// are later read from $abs: only allow a plain path to a script file, never one with
 			// dot segments ("/../wp-config.php") or encoded characters that could leave the folder.

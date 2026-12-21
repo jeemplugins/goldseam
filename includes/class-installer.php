@@ -214,7 +214,7 @@ final class Installer {
 			// column, preserving both existing option values.
 			global $wpdb;
 			foreach ( array( 'goldseam_db_version', Monitor\Settings::OPTION ) as $option_name ) {
-				$wpdb->update(
+				$wpdb->update( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Compatibility migration for WordPress 6.3; option caches are cleared below.
 					$wpdb->options,
 					array( 'autoload' => 'yes' ),
 					array( 'option_name' => $option_name ),
