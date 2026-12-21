@@ -254,7 +254,8 @@ final class Issues_Api {
 				? ( (int) $settings['php_levels'] | $deprecated )
 				: ( (int) $settings['php_levels'] & ~$deprecated );
 		}
-		update_option( Settings::OPTION, $settings, false );
+		// Autoloaded: the monitor reads it on every request, before plugins_loaded.
+		update_option( Settings::OPTION, $settings, true );
 		return self::public_settings();
 	}
 

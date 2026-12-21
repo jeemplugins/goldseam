@@ -198,6 +198,17 @@ final class Installer {
 			) {$charset};"
 		);
 
-		update_option( 'goldseam_db_version', GOLDSEAM_DB_VERSION, false );
+		// Both options are read on every request, so they are autoloaded; older versions stored
+		// them with autoload off, which cost one extra query per page view.
+		update_option( 'goldseam_db_version', GOLDSEAM_DB_VERSION, true );
+		add_option( Monitor\Settings::OPTION, array(), '', true );
+		if ( function_exists( 'wp_set_option_autoload_values' ) ) {
+			wp_set_option_autoload_values(
+				array(
+					'goldseam_db_version'    => true,
+					Monitor\Settings::OPTION => true,
+				)
+			);
+		}
 	}
 }

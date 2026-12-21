@@ -28,7 +28,7 @@
 defined( 'ABSPATH' ) || exit;
 
 define( 'GOLDSEAM_VERSION', '0.2.0' );
-define( 'GOLDSEAM_DB_VERSION', '2' );
+define( 'GOLDSEAM_DB_VERSION', '3' );
 define( 'GOLDSEAM_FILE', __FILE__ );
 define( 'GOLDSEAM_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GOLDSEAM_URL', plugin_dir_url( __FILE__ ) );

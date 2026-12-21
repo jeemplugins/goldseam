@@ -2,12 +2,17 @@
  * Goldseam admin screen.
  * Follows the admin colour scheme through --wp-admin-theme-color. Severity colours are fixed
  * so their meaning never changes, and every state is also shown in words.
+ * Colour values come from the Goldseam design system (tokens.json, light theme): severity
+ * text sits on its -subtle fill (SeverityBadge), control borders use line-strong (3:1), and
+ * focus rings use the admin theme colour with the design system's focus as fallback.
  */
 
 .gs-wrap {
 	--gs-ink: #1d2327;
 	--gs-ink-2: #50575e;
 	--gs-line: #dcdcde;
+	--gs-line-strong: #6e7f9c;
+	--gs-focus: var(--wp-admin-theme-color, #006b94);
 	--gs-soft: #f6f7f7;
 	--gs-surface: #fff;
 	--gs-accent: var(--wp-admin-theme-color, #2271b1);
@@ -16,7 +21,22 @@
 	--gs-medium: #8a6a00;
 	--gs-low: #5f6b78;
 	--gs-good: #00753a;
+	--gs-critical-subtle: #fbeaea;
+	--gs-high-subtle: #fff6ee;
+	--gs-medium-subtle: #fbf3d9;
+	--gs-low-subtle: #eef1f4;
+	--gs-good-subtle: #e3f4ea;
 	max-width: 1040px;
+}
+
+/* One visible focus ring for every custom control (WCAG 2.4.7, 2.4.11). */
+.gs-wrap button:focus-visible,
+.gs-wrap summary:focus-visible,
+.gs-wrap a:focus-visible,
+.gs-wrap [tabindex]:focus-visible {
+	outline: 2px solid var(--gs-focus);
+	outline-offset: 2px;
+	box-shadow: none;
 }
 
 .gs-title { margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
@@ -154,14 +174,14 @@
 
 /* Findings */
 .gs-filterbar { display: flex; flex-direction: column; gap: 8px; }
-.gs-seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--gs-line); border-radius: 4px; overflow: hidden; background: var(--gs-surface); }
+.gs-seg { display: inline-flex; align-self: flex-start; border: 1px solid var(--gs-line-strong); border-radius: 4px; overflow: hidden; background: var(--gs-surface); }
 .gs-seg button { border: 0; background: none; padding: 8px 14px; cursor: pointer; color: var(--gs-ink-2); font-size: 13px; min-height: 36px; }
-.gs-seg button + button { border-left: 1px solid var(--gs-line); }
+.gs-seg button + button { border-left: 1px solid var(--gs-line-strong); }
 .gs-seg button.is-on { background: var(--gs-ink); color: #fff; }
 .gs-seg i { font-style: normal; opacity: 0.75; font-variant-numeric: tabular-nums; }
 .gs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .gs-chip {
-	border: 1px solid var(--gs-line);
+	border: 1px solid var(--gs-line-strong);
 	background: var(--gs-surface);
 	border-radius: 16px;
 	padding: 5px 12px;
@@ -195,7 +215,13 @@
 .gs-row-top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .gs-row-title { font-size: 14px; color: var(--gs-ink); }
 .gs-row-meta { font-size: 13px; color: var(--gs-ink-2); }
-.gs-pill { color: #fff; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; }
+.gs-pill { display: inline-flex; align-items: center; gap: 4px; min-height: 20px; box-sizing: border-box; font-size: 12px; line-height: 16px; font-weight: 600; padding: 2px 8px; border-radius: 3px; color: var(--gs-ink); background: var(--gs-soft); }
+.gs-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.gs-pill.gs-bg-critical { color: var(--gs-critical); background: var(--gs-critical-subtle); }
+.gs-pill.gs-bg-high { color: var(--gs-high); background: var(--gs-high-subtle); }
+.gs-pill.gs-bg-medium { color: var(--gs-medium); background: var(--gs-medium-subtle); }
+.gs-pill.gs-bg-low { color: var(--gs-low); background: var(--gs-low-subtle); }
+.gs-pill.gs-bg-good { color: var(--gs-good); background: var(--gs-good-subtle); }
 .gs-tag { font-size: 12px; color: var(--gs-ink-2); border: 1px solid var(--gs-line); border-radius: 3px; padding: 0 7px; background: var(--gs-surface); }
 .gs-fix { font-weight: 600; }
 .gs-fix-format { color: var(--gs-good); }
@@ -253,7 +279,8 @@ body.gs-modal-open { overflow: hidden; }
 
 .gs-code { margin: 6px 0 0 24px; border: 1px solid var(--gs-line); border-radius: 3px; background: #fbfbfc; overflow-x: auto; font-size: 12px; }
 .gs-code-line { display: flex; min-width: max-content; }
-.gs-code-line.is-hit { background: #fcf0d0; }
+.gs-code-line.is-hit { background: var(--gs-medium-subtle); box-shadow: inset 3px 0 0 var(--gs-high); }
+.gs-code-line.is-hit .gs-ln { color: var(--gs-ink); font-weight: 700; }
 .gs-ln { width: 44px; flex: none; text-align: right; padding: 1px 10px 1px 0; color: var(--gs-ink-2); user-select: none; font-family: Consolas, Monaco, monospace; }
 .gs-code pre { margin: 0; padding: 1px 12px 1px 0; white-space: pre; tab-size: 4; font-family: Consolas, Monaco, monospace; }
 
@@ -274,7 +301,7 @@ body.gs-modal-open { overflow: hidden; }
 .gs-ignore[open] { display: flex; flex-direction: column; gap: 6px; }
 .gs-ignore label { font-size: 13px; margin-top: 6px; }
 .gs-ignore textarea { width: 100%; }
-.gs-ignore textarea[aria-invalid="true"] { border-color: var(--gs-critical); }
+.gs-ignore textarea[aria-invalid="true"], .gs-setting input[aria-invalid="true"] { border-color: var(--gs-critical); box-shadow: 0 0 0 1px var(--gs-critical); }
 .gs-ignore .button { align-self: flex-start; }
 
 @media (max-width: 782px) {
@@ -329,7 +356,7 @@ body.gs-modal-open { overflow: hidden; }
 .gs-issue > input[type="checkbox"] { margin: 16px 0 0 15px; flex: none; }
 .gs-issue > .gs-row { flex: 1; min-width: 0; }
 .gs-row-title { overflow-wrap: anywhere; }
-.gs-tag-regressed { color: var(--gs-critical); border-color: currentColor; }
+.gs-tag-regressed { color: var(--gs-critical); border-color: currentColor; background: var(--gs-critical-subtle); }
 .gs-empty-list { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .gs-empty-list p { margin: 0; color: var(--gs-ink-2); max-width: 60ch; }
 .gs-firstrun { align-items: flex-start; }

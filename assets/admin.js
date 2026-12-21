@@ -108,6 +108,11 @@
 		return d.toLocaleString( undefined, { dateStyle: 'medium', timeStyle: 'short' } );
 	}
 
+	function hitLabel( n ) {
+		/* translators: %d: line number. */
+		return sprintf( __( 'Line %d, the line reported:', 'goldseam' ), n );
+	}
+
 	function errorText( err ) {
 		if ( err && err.message ) {
 			return err.message;
@@ -170,11 +175,17 @@
 		render();
 		try {
 			while ( state.scanning && 'running' === state.scanning.status ) {
+				const before = state.scanning.files_done;
 				state.scanning = await apiFetch( {
 					path: '/goldseam/v1/scans/' + state.scanning.id + '/step',
 					method: 'POST',
 				} );
 				render();
+				// No progress means another tab or WP-CLI holds the batch lock: wait instead of
+				// sending a stream of requests that each return at once.
+				if ( state.scanning && 'running' === state.scanning.status && state.scanning.files_done === before ) {
+					await new Promise( ( resolve ) => setTimeout( resolve, 2000 ) );
+				}
 			}
 			state.scanning = null;
 			state.locations = {};
@@ -225,13 +236,35 @@
 		render();
 	}
 
+	/**
+	 * One CSV cell. File names and messages come from the scanned theme, which is untrusted:
+	 * a value starting with =, +, -, @, tab or carriage return would run as a formula in Excel
+	 * or Sheets, so it is prefixed with an apostrophe (OWASP CSV injection guidance).
+	 *
+	 * @param {*} v Value.
+	 * @return {string} Quoted cell.
+	 */
+	function csvCell( v ) {
+		let s = String( null === v || undefined === v ? '' : v );
+		if ( /^[=+\-@\t\r]/.test( s ) ) {
+			s = "'" + s;
+		}
+		return '"' + s.replace( /"/g, '""' ) + '"';
+	}
+
 	async function exportCsv() {
 		const latest = state.status.latest;
-		const rows = await apiFetch( { path: '/goldseam/v1/scans/' + latest.id + '/export' } );
+		let rows;
+		try {
+			rows = await apiFetch( { path: '/goldseam/v1/scans/' + latest.id + '/export' } );
+		} catch ( err ) {
+			state.error = errorText( err );
+			render();
+			return;
+		}
 		const cols = [ 'severity', 'category', 'lang', 'root', 'path', 'line', 'rule', 'message', 'fix_type', 'status', 'ignore_reason' ];
-		const quote = ( v ) => '"' + String( null === v || undefined === v ? '' : v ).replace( /"/g, '""' ) + '"';
-		const csv = [ cols.join( ',' ) ].concat( rows.map( ( r ) => cols.map( ( c ) => quote( r[ c ] ) ).join( ',' ) ) ).join( '\r\n' );
-		const url = URL.createObjectURL( new Blob( [ csv ], { type: 'text/csv' } ) );
+		const csv = '\uFEFF' + [ cols.join( ',' ) ].concat( rows.map( ( r ) => cols.map( ( c ) => csvCell( r[ c ] ) ).join( ',' ) ) ).join( '\r\n' );
+		const url = URL.createObjectURL( new Blob( [ csv ], { type: 'text/csv;charset=utf-8' } ) );
 		const a = h( 'a', { href: url, download: 'code-health-' + latest.theme + '-' + latest.id + '.csv' } );
 		document.body.appendChild( a );
 		a.click();
@@ -1041,7 +1074,8 @@
 				h(
 					'div',
 					{ className: 'gs-code-line' + ( row.n === snippet.line ? ' is-hit' : '' ) },
-					h( 'span', { className: 'gs-ln', 'aria-hidden': row.n === snippet.line ? null : 'true' }, row.n ),
+					h( 'span', { className: 'gs-ln', 'aria-hidden': 'true' }, row.n ),
+					row.n === snippet.line ? h( 'span', { className: 'screen-reader-text' }, hitLabel( row.n ) ) : null,
 					h( 'pre', null, row.text || ' ' )
 				)
 			)
@@ -1734,7 +1768,8 @@
 				return h(
 					'div',
 					{ className: 'gs-code-line' + ( ln === fr.line ? ' is-hit' : '' ) },
-					h( 'span', { className: 'gs-ln' }, ln ),
+					h( 'span', { className: 'gs-ln', 'aria-hidden': 'true' }, ln ),
+					ln === fr.line ? h( 'span', { className: 'screen-reader-text' }, hitLabel( ln ) ) : null,
 					h( 'pre', null, text )
 				);
 			} )
