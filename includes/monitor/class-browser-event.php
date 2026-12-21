@@ -164,7 +164,10 @@ final class Browser_Event {
 		if ( '' !== $this->content_url && 0 === strpos( $bare, $this->content_url . '/' ) ) {
 			$rest      = substr( $bare, strlen( $this->content_url ) );
 			$candidate = $this->content_dir . $rest;
-			$component = $this->resolver->resolve( $candidate );
+			$decoded   = rawurldecode( $rest );
+			$attribution_candidate = $this->content_dir . ( ! preg_match( '#[\\\\\x00-\x1F\x7F]|%#', $decoded ) ? $decoded : $rest );
+			$attribution_safe = self::is_safe_attribution_path( $rest, $decoded );
+			$component = $this->resolver->resolve( $attribution_safe ? $attribution_candidate : $candidate );
 			$file      = $component['relative'];
 			$id        = $component['id'];
 			$in_app    = $component['in_app'];
@@ -173,7 +176,8 @@ final class Browser_Event {
 			// dot segments ("/../wp-config.php") or encoded characters that could leave the folder.
 			if ( self::is_safe_script_path( $rest ) ) {
 				$abs = $candidate;
-			} else {
+			}
+			if ( ! $attribution_safe ) {
 				$in_app = false;
 			}
 		} elseif ( '' !== $host && $host === $this->host ) {
@@ -207,8 +211,34 @@ final class Browser_Event {
 	 * @return bool
 	 */
 	private static function is_safe_script_path( $path ) {
-		return (bool) preg_match( '#^(/[A-Za-z0-9_@+~-][A-Za-z0-9_@+~.-]*)+\.m?js$#', $path )
+		return (bool) preg_match( '#^(/[A-Za-z0-9_@+~-][A-Za-z0-9_@+~.-]*)+\.m?js$#i', $path )
 			&& ! preg_match( '#(^|/)\.\.?(/|$)#', $path );
+	}
+
+	/**
+	 * Whether a frame under wp-content is safe to use for component attribution.
+	 *
+	 * Attribution may retain normal encoded filenames and PHP endpoints, but it must still
+	 * reject traversal, backslashes and control characters.
+	 *
+	 * @param string $raw     Raw path below the content URL.
+	 * @param string $decoded Decoded path below the content URL.
+	 * @return bool
+	 */
+	private static function is_safe_attribution_path( $raw, $decoded ) {
+		if ( '' === $raw || preg_match( '#[\\\\\x00-\x1F\x7F]#', $raw ) || preg_match( '#(^|/)\.\.?(/|$)#', $raw ) ) {
+			return false;
+		}
+		if ( preg_match( '#(^|/)\.\.?(/|$)#', $decoded ) || preg_match( '#[\\\\\x00-\x1F\x7F]#', $decoded ) ) {
+			return false;
+		}
+		if ( preg_match( '#%(?![0-9A-Fa-f]{2})#', $raw ) ) {
+			return false;
+		}
+		if ( preg_match( '#%(?:2f|5c|00)#i', $raw ) ) {
+			return false;
+		}
+		return true;
 	}
 
 	/**

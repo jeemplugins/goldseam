@@ -246,7 +246,7 @@
 	 */
 	function csvCell( v ) {
 		let s = String( null === v || undefined === v ? '' : v );
-		if ( /^[=+\-@\t\r]/.test( s ) ) {
+		if ( /^[=+\-@\t\r\n]/.test( s ) ) {
 			s = "'" + s;
 		}
 		return '"' + s.replace( /"/g, '""' ) + '"';
@@ -260,6 +260,7 @@
 		} catch ( err ) {
 			state.error = errorText( err );
 			render();
+			announce( __( 'CSV export failed.', 'goldseam' ) + ' ' + state.error );
 			return;
 		}
 		const cols = [ 'severity', 'category', 'lang', 'root', 'path', 'line', 'rule', 'message', 'fix_type', 'status', 'ignore_reason' ];
