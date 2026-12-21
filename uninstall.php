@@ -25,10 +25,23 @@ function goldseam_uninstall_site() {
 	foreach ( $options as $option ) {
 		delete_option( $option );
 	}
+
+	// Rate-limit windows are transients (goldseam_rate_window, goldseam_visitor_*).
+	$transients = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s", $wpdb->esc_like( '_transient_goldseam_' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup.
+	foreach ( $transients as $transient ) {
+		delete_transient( substr( $transient, strlen( '_transient_' ) ) );
+	}
 }
 
 if ( is_multisite() ) {
-	foreach ( get_sites( array( 'fields' => 'ids' ) ) as $goldseam_site_id ) {
+	// get_sites() returns 100 sites unless told otherwise; clean every one.
+	$goldseam_site_ids = get_sites(
+		array(
+			'fields' => 'ids',
+			'number' => 0,
+		)
+	);
+	foreach ( $goldseam_site_ids as $goldseam_site_id ) {
 		switch_to_blog( $goldseam_site_id );
 		goldseam_uninstall_site();
 		restore_current_blog();

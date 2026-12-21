@@ -188,6 +188,19 @@ final class Context {
 	}
 
 	/**
+	 * Files whose lines must never be copied into the database: they hold database passwords,
+	 * salts and API keys. Errors are still recorded, just without source lines.
+	 *
+	 * @param string $file Normalised absolute path.
+	 * @return bool
+	 */
+	public static function is_secret_file( $file ) {
+		$name = strtolower( basename( (string) $file ) );
+		return in_array( $name, array( 'wp-config.php', 'wp-config-local.php', 'wp-config-sample.php', '.env.php', 'local-config.php' ), true )
+			|| (bool) preg_match( '/^wp-config[-.]/', $name );
+	}
+
+	/**
 	 * Lines around a line of a PHP or JS file inside the WordPress install.
 	 *
 	 * @param string $file File.
@@ -197,8 +210,12 @@ final class Context {
 	private static function lines( $file, $line ) {
 		$real = realpath( $file );
 		$root = realpath( ABSPATH );
-		if ( false === $real || false === $root || 0 !== strpos( wp_normalize_path( $real ), wp_normalize_path( $root ) )
-			|| ! preg_match( '/\.(php|js)$/i', $real ) || filesize( $real ) > 2097152 ) {
+		if ( false === $real || false === $root ) {
+			return array();
+		}
+		$real = wp_normalize_path( $real );
+		$root = trailingslashit( wp_normalize_path( $root ) );
+		if ( 0 !== strpos( $real, $root ) || ! preg_match( '/\.(php|js|mjs)$/i', $real ) || self::is_secret_file( $real ) || filesize( $real ) > 2097152 ) {
 			return array();
 		}
 		$out = array();

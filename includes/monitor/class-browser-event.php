@@ -162,11 +162,20 @@ final class Browser_Event {
 		$name = substr( (string) $name, 0, 191 );
 
 		if ( '' !== $this->content_url && 0 === strpos( $bare, $this->content_url . '/' ) ) {
-			$abs       = $this->content_dir . substr( $bare, strlen( $this->content_url ) );
-			$component = $this->resolver->resolve( $abs );
+			$rest      = substr( $bare, strlen( $this->content_url ) );
+			$candidate = $this->content_dir . $rest;
+			$component = $this->resolver->resolve( $candidate );
 			$file      = $component['relative'];
 			$id        = $component['id'];
 			$in_app    = $component['in_app'];
+			// The report comes from an anonymous visitor, so the URL is untrusted. Source lines
+			// are later read from $abs: only allow a plain path to a script file, never one with
+			// dot segments ("/../wp-config.php") or encoded characters that could leave the folder.
+			if ( self::is_safe_script_path( $rest ) ) {
+				$abs = $candidate;
+			} else {
+				$in_app = false;
+			}
 		} elseif ( '' !== $host && $host === $this->host ) {
 			$path   = (string) self::url_part( $url, PHP_URL_PATH );
 			$core   = (bool) preg_match( '#/wp-(includes|admin)/#', $path );
@@ -188,6 +197,18 @@ final class Browser_Event {
 			'component' => $id,
 			'in_app'    => $in_app,
 		);
+	}
+
+	/**
+	 * Whether a path under wp-content, taken from a browser report, may be used to read source
+	 * lines: a .js or .mjs file, no dot segments, no percent-encoding, no backslashes or NUL.
+	 *
+	 * @param string $path Path below the content URL, starting with "/".
+	 * @return bool
+	 */
+	private static function is_safe_script_path( $path ) {
+		return (bool) preg_match( '#^(/[A-Za-z0-9_@+~-][A-Za-z0-9_@+~.-]*)+\.m?js$#', $path )
+			&& ! preg_match( '#(^|/)\.\.?(/|$)#', $path );
 	}
 
 	/**

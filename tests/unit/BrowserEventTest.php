@@ -136,6 +136,48 @@ final class BrowserEventTest extends TestCase {
 		$this->assertLessThanOrEqual( 1000, strlen( $event['message'] ) );
 		$this->assertLessThanOrEqual( 64, strlen( $event['type'] ) );
 	}
+
+	public function test_a_normal_script_frame_keeps_its_file_path_for_source_lines() {
+		$event = $this->factory()->from_payload( $this->chrome_payload(), 'x' );
+		$this->assertSame( '/srv/www/wp-content/themes/harborline/assets/js/main.js', $event['frames'][0]['abs'] );
+	}
+
+	/**
+	 * The endpoint is public, so a forged stack must not point the source reader at
+	 * wp-config.php or any other file outside the script's folder.
+	 *
+	 * @dataProvider unsafe_stack_urls
+	 *
+	 * @param string $url Script URL in the forged stack.
+	 */
+	public function test_forged_stack_urls_never_yield_a_readable_path( $url ) {
+		$payload = array(
+			'type'    => 'Error',
+			'message' => 'boom',
+			'stack'   => "Error: boom\n    at evil (" . $url . ':1:1)',
+		);
+		$event   = $this->factory()->from_payload( $payload, 'x' );
+		$this->assertNotNull( $event );
+		foreach ( $event['frames'] as $frame ) {
+			$this->assertSame( '', $frame['abs'], $url );
+			$this->assertFalse( $frame['in_app'], $url );
+		}
+	}
+
+	/**
+	 * Forged script URLs.
+	 *
+	 * @return array<string,array{0:string}>
+	 */
+	public function unsafe_stack_urls() {
+		return array(
+			'dot-dot to wp-config'  => array( 'https://shop.example/wp-content/plugins/x/../../../wp-config.php' ),
+			'dot-dot ending in .js' => array( 'https://shop.example/wp-content/themes/t/../../../wp-includes/x.js' ),
+			'php file'              => array( 'https://shop.example/wp-content/plugins/x/x.php' ),
+			'encoded dot-dot'       => array( 'https://shop.example/wp-content/plugins/x/%2e%2e/%2e%2e/wp-config.js' ),
+			'single dot segment'    => array( 'https://shop.example/wp-content/plugins/./x/y.js' ),
+		);
+	}
 }
 
 /**
