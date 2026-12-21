@@ -209,6 +209,22 @@ final class Installer {
 					Monitor\Settings::OPTION => true,
 				)
 			);
+		} else {
+			// WordPress 6.3 predates wp_set_option_autoload_values(). Change only the autoload
+			// column, preserving both existing option values.
+			global $wpdb;
+			foreach ( array( 'goldseam_db_version', Monitor\Settings::OPTION ) as $option_name ) {
+				$wpdb->update(
+					$wpdb->options,
+					array( 'autoload' => 'yes' ),
+					array( 'option_name' => $option_name ),
+					array( '%s' ),
+					array( '%s' )
+				);
+				wp_cache_delete( $option_name, 'options' );
+			}
+			wp_cache_delete( 'alloptions', 'options' );
+			wp_cache_delete( 'notoptions', 'options' );
 		}
 	}
 }

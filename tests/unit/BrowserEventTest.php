@@ -160,8 +160,30 @@ final class BrowserEventTest extends TestCase {
 		$this->assertNotNull( $event );
 		foreach ( $event['frames'] as $frame ) {
 			$this->assertSame( '', $frame['abs'], $url );
-			$this->assertFalse( $frame['in_app'], $url );
+			if ( 'https://shop.example/wp-content/plugins/x/x.php' !== $url ) {
+				$this->assertFalse( $frame['in_app'], $url );
+			}
 		}
+	}
+
+	public function test_script_attribution_is_separate_from_source_read_allowlist() {
+		$payload = array(
+			'type'    => 'Error',
+			'message' => 'boom',
+			'stack'   => "Error: boom\n"
+				. "    at app (https://shop.example/wp-content/plugins/shop/app.JS:10:2)\n"
+				. "    at track (https://shop.example/wp-content/plugins/shop/my%20script.js:20:3)\n"
+				. "    at endpoint (https://shop.example/wp-content/plugins/shop/render.php:30:4)",
+		);
+		$event = $this->factory()->from_payload( $payload, 'x' );
+		$this->assertTrue( $event['frames'][0]['in_app'] );
+		$this->assertSame( '/srv/www/wp-content/plugins/shop/app.JS', $event['frames'][0]['abs'] );
+		$this->assertTrue( $event['frames'][1]['in_app'] );
+		$this->assertSame( '', $event['frames'][1]['abs'] );
+		$this->assertTrue( $event['frames'][2]['in_app'] );
+		$this->assertSame( '', $event['frames'][2]['abs'] );
+		$this->assertSame( 'plugin:shop', $event['component'] );
+		$this->assertSame( 'app in app.JS', $event['culprit'] );
 	}
 
 	/**

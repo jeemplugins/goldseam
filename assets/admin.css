@@ -36,7 +36,18 @@
 .gs-wrap [tabindex]:focus-visible {
 	outline: 2px solid var(--gs-focus);
 	outline-offset: 2px;
-	box-shadow: none;
+}
+
+.gs-tabs .gs-tab:focus-visible,
+.gs-seg button:focus-visible,
+.gs-sev:focus-visible {
+	outline-offset: -3px;
+}
+
+.gs-seg button.is-on:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: -4px;
+	box-shadow: 0 0 0 2px var(--gs-focus);
 }
 
 .gs-title { margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }

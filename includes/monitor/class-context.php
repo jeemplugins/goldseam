@@ -218,6 +218,16 @@ final class Context {
 		if ( 0 !== strpos( $real, $root ) || ! preg_match( '/\.(php|js|mjs)$/i', $real ) || self::is_secret_file( $real ) || filesize( $real ) > 2097152 ) {
 			return array();
 		}
+		$root_config_paths = array(
+			rtrim( $root, '/' ) . '/wp-config.php',
+			rtrim( dirname( rtrim( $root, '/' ) ), '/' ) . '/wp-config.php',
+		);
+		foreach ( $root_config_paths as $config_path ) {
+			$config_real = realpath( $config_path );
+			if ( false !== $config_real && $real === wp_normalize_path( $config_real ) ) {
+				return array();
+			}
+		}
 		$out = array();
 		try {
 			$spl  = new \SplFileObject( $real );
