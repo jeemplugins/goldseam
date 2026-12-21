@@ -224,7 +224,7 @@ final class Context {
 		);
 		foreach ( $root_config_paths as $config_path ) {
 			$config_real = realpath( $config_path );
-			if ( false !== $config_real && $real === wp_normalize_path( $config_real ) ) {
+			if ( false !== $config_real && wp_normalize_path( $config_real ) === $real ) {
 				return array();
 			}
 		}
