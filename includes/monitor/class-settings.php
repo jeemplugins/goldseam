@@ -30,6 +30,7 @@ final class Settings {
 			'browser_sample'  => 1.0,
 			'require_consent' => false,
 			'rate_per_minute' => 300,
+			'browser_rate'    => 60,
 			'retention_days'  => 30,
 		);
 	}

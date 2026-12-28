@@ -3,7 +3,7 @@ Tags: error monitoring, debugging, code quality, security, php errors
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,7 +18,7 @@ Goldseam does two jobs, and keeps everything on your own server.
 
 = Issues: errors as they happen =
 
-Goldseam records PHP warnings, fatal errors and uncaught exceptions, and, if you turn it on, JavaScript errors from your visitors' browsers. Errors that have the same cause are grouped into one issue, so a warning that happens 500 times is one line, not 500.
+Goldseam records PHP warnings, fatal errors and uncaught exceptions, and JavaScript errors from your visitors' browsers (on by default; you can turn this off). Errors that have the same cause are grouped into one issue, so a warning that happens 500 times is one line, not 500.
 
 * **Who caused it.** Every issue names the plugin, theme or must-use plugin whose code raised it, and that component's version.
 * **Where in the code.** The stack trace, with the lines of code around the failing line, and WordPress core and library frames folded away.
@@ -52,12 +52,13 @@ Goldseam reads every PHP, CSS and JavaScript file in your active theme, and its 
 * Starts as soon as WordPress loads the plugin, early in every page load, without waiting for the rest of WordPress to start.
 * Works alongside other error handlers and WordPress's own fatal error protection instead of replacing them.
 * Respects the `@` operator, and leaves deprecation notices off by default because many plugins raise them on every page.
-* Limits itself to 300 new errors a minute across the site and 20 browser reports a minute per visitor, so an error storm cannot fill your database.
+* Limits itself to 300 PHP errors a minute, and separately to 60 browser reports a minute (20 per visitor) and 1,000 different browser issues, so an error storm cannot fill your database.
 
 = Privacy =
 
 * Nothing is sent anywhere. Errors are stored in your site's database.
 * No IP addresses, cookies or form values are stored. Query strings keep their keys only (`?step=…`), never their values. For logged-in users only the role is kept.
+* Email addresses, and credentials Goldseam recognises, are removed from error messages and source lines. This works by pattern, so an unusual secret can still be stored.
 * Browser error reporting can wait for visitor consent through the WP Consent API.
 * Issues not seen for 30 days are deleted automatically (you can choose 1 to 365 days).
 
@@ -73,7 +74,7 @@ It does not fix code automatically, back up your site, or change your design.
 
 On multisite, each site has its own Goldseam > Issues screen; Code Health is under Network Admin > Themes and scans the main site's active theme.
 
-To turn error recording off without deactivating the plugin, add `define( 'GOLDSEAM_DISABLE_MONITOR', true );` to wp-config.php.
+To turn PHP error recording off without deactivating the plugin, add `define( 'GOLDSEAM_DISABLE_MONITOR', true );` to wp-config.php.
 
 == Frequently Asked Questions ==
 
@@ -115,6 +116,17 @@ Copyright (C) 2026 Jassim Mohammad, Jeem Plugins. Goldseam is licensed under the
 4. Code Health: the theme scan overview.
 
 == Changelog ==
+
+= 0.2.1 =
+
+* Security: visitors' browser reports have their own rate limit and storage limit, so they can't crowd out PHP errors or fill the database.
+* Security: names sent in browser reports are never used to look up files.
+* Privacy: query-string values, credentials in web addresses, and email addresses are removed from error messages, and quoted secrets are hidden in source lines.
+* Fixed: a theme file that crashes the server no longer blocks every scan. It is skipped and listed under Scan details.
+* Fixed: a theme folder PHP can't read no longer stops the scan.
+* Fixed: browser issues show the page the visitor was on.
+* Fixed: ignored findings could come back after a new scan.
+* Fixed: browser errors are recorded in the admin area when it has a different address from the site.
 
 = 0.2.0 =
 * New name: Goldseam (was Mendwright during development).

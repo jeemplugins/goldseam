@@ -12,8 +12,8 @@ For developers: architecture, REST API, hooks, tests and release build. The site
 - Grouping: fingerprint = sha1(type, component, top 6 in-app frames as `file:function`, no line numbers), so line shifts after an update do not split an issue. Without frames, the normalised message.
 - Ownership: each frame is attributed to a plugin, mu-plugin, theme, drop-in or core; the issue records `slug@version` as its release.
 - Resolved issues reopen as regressions; ignored issues stay ignored. Up to 20 sample events per issue.
-- Limits: 30 distinct events per request, 300 new events a minute per site, 20 browser reports a minute per visitor, 64 KB per browser request.
-- Privacy: no IPs, cookies or form values; query keys only; role only for users.
+- Limits: 30 distinct events per request and 300 PHP events a minute per site. Browser reports have a separate allowance: 60 a minute per site, 20 a minute per visitor (IPv6 visitors count per /64), 64 KB per request and 1,000 stored issues.
+- Privacy: no IPs, cookies or form values; query keys only; role only for users. `Redactor` masks query values, URL credentials and email addresses in messages, and quoted secrets in source lines.
 - Daily clean-up of issues older than the retention setting (default 30 days).
 
 ### Code Health (theme scanner)
@@ -75,6 +75,7 @@ assets/admin.js, admin.css     Admin screen (no build step; wp-api-fetch, wp-i18
 - **Libraries load only during scans**, with Composer's loader prepended. If another plugin has already loaded a different copy of PHPCS, PHP-Parser, PHP-CSS-Parser or Peast in the same request, the scan stops with a clear message instead of running on the wrong version.
 - **`Generic.PHP.Syntax` is excluded** from the ruleset because it shells out to `php -l`.
 - **The scanned theme is untrusted input.** PHPCS runs with `--ignore-annotations` (themes cannot hide findings or change sniff properties with comments), only the bundled ruleset is used, and no PHPCS report class is invoked (avoiding the VCS blame reports' shell calls). WordPressCS must stay at 3.4.1 or later and PHPCS at 3.13.6 or later for their 2026 security fixes.
+- **Crash recovery.** `goldseam_current_{scan}` holds the file being analysed. If a batch dies, the next batch (or a new scan) skips that file and lists it in `engine_errors`.
 - **Cache key** = plugin version + library versions + ruleset hash + engine file mtimes + PHP version + theme settings + file content hash.
 
 ## Monitoring code
@@ -89,6 +90,7 @@ includes/monitor/
   class-component-resolver.php File path -> plugin / theme / core
   class-context.php            Request, environment, releases, source lines
   class-rate-limiter.php       Fixed-window limiter
+  class-redactor.php           Masks personal data and credentials before storage
   class-issue-store.php        Issues and sample events; filters; purge
   class-issues-api.php         REST routes behind the Issues screen
   class-browser-script.php     Prints assets/browser.js inline
@@ -97,7 +99,7 @@ includes/monitor/
   class-settings.php           goldseam_monitor option
 ```
 
-Set `GOLDSEAM_DISABLE_MONITOR` to `true` in wp-config.php to turn capture off.
+Set `GOLDSEAM_DISABLE_MONITOR` to `true` in wp-config.php to turn PHP capture off. Browser capture has its own setting.
 
 ## REST API
 
@@ -175,6 +177,17 @@ Monitoring, each phase gated: performance timing and release health; cron and up
 Code Health: snapshots and backups (code, plugin list, settings); formatting fixes with a guarded write, syntax check and automatic rollback; reviewed security fixes, child-theme handling and design suggestions.
 
 ## Changelog
+
+### 0.2.1
+
+- Security: visitors' browser reports have their own rate limit and storage limit, so they can't crowd out PHP errors or fill the database.
+- Security: names sent in browser reports are never used to look up files.
+- Privacy: query-string values, credentials in web addresses, and email addresses are removed from error messages, and quoted secrets are hidden in source lines.
+- Fixed: a theme file that crashes the server no longer blocks every scan. It is skipped and listed under Scan details.
+- Fixed: a theme folder PHP can't read no longer stops the scan.
+- Fixed: browser issues show the page the visitor was on.
+- Fixed: ignored findings could come back after a new scan.
+- Fixed: browser errors are recorded in the admin area when it has a different address from the site.
 
 ### 0.2.0
 - Renamed from Mendwright to Goldseam (slug, text domain, namespace, tables, REST namespace, options).

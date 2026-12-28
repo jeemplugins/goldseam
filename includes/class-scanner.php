@@ -18,6 +18,10 @@ defined( 'ABSPATH' ) || exit;
  * queue until it has used about eight seconds, so no request comes near a typical 30-second
  * limit. Results for each file are cached by content hash, so unchanged files are not
  * re-analysed on the next scan. Nothing in this class writes to the theme.
+ *
+ * A theme file can crash PHP while it is analysed (out of memory, time limit). The file being
+ * worked on is noted in an option first, so the next batch can skip it instead of crashing on
+ * it again for ever.
  */
 final class Scanner {
 
@@ -52,18 +56,32 @@ final class Scanner {
 		global $wpdb;
 		$scans = Installer::table( 'scans' );
 
+		$crashed = '';
 		$running = $wpdb->get_row( $wpdb->prepare( 'SELECT id, updated_at FROM %i WHERE status = %s ORDER BY id DESC LIMIT 1', $scans, 'running' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin table.
 		if ( $running ) {
 			if ( time() - strtotime( $running->updated_at . ' UTC' ) < self::STALE_SECONDS ) {
 				return (int) $running->id;
 			}
 			$wpdb->update( $scans, array( 'status' => 'abandoned' ), array( 'id' => (int) $running->id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Plugin table.
+			$crashed = (string) get_option( 'goldseam_current_' . (int) $running->id, '' );
 			delete_option( 'goldseam_queue_' . (int) $running->id );
+			delete_option( 'goldseam_current_' . (int) $running->id );
+			delete_option( 'goldseam_lock_' . (int) $running->id );
 		}
 
 		$inventory = Theme_Inventory::collect();
-		$theme     = wp_get_theme();
-		$now       = gmdate( 'Y-m-d H:i:s' );
+		$errors    = array();
+		if ( '' !== $crashed ) {
+			foreach ( $inventory['queue'] as $i => $item ) {
+				if ( $item['root'] . '/' . $item['path'] === $crashed ) {
+					$errors[] = self::crash_error( $item['path'] );
+					unset( $inventory['queue'][ $i ] );
+				}
+			}
+			$inventory['queue'] = array_values( $inventory['queue'] );
+		}
+		$theme = wp_get_theme();
+		$now   = gmdate( 'Y-m-d H:i:s' );
 
 		$ownership = array();
 		foreach ( Theme_Inventory::roots() as $root => $info ) {
@@ -92,7 +110,7 @@ final class Scanner {
 			'skipped'       => array_slice( $inventory['skipped'], 0, 200 ),
 			'skipped_count' => count( $inventory['skipped'] ),
 			'truncated'     => $inventory['truncated'],
-			'engine_errors' => array(),
+			'engine_errors' => $errors,
 			'cache_hits'    => 0,
 			'libraries'     => Libraries::versions(),
 			'php_version'   => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
@@ -154,13 +172,34 @@ final class Scanner {
 			update_option( $lock, time(), false );
 		}
 
+		// A fatal error skips "finally", so free the lock at shutdown too.
+		$held = true;
+		register_shutdown_function(
+			static function () use ( &$held, $lock ) {
+				if ( $held ) {
+					delete_option( $lock );
+				}
+			}
+		);
+
+		wp_raise_memory_limit( 'admin' );
 		try {
-			self::run_batch( $scan_id, $scan );
+			// Read again: another request may have finished a batch before this one got the lock.
+			$scan = self::get( $scan_id );
+			if ( $scan && 'running' === $scan['status'] ) {
+				self::run_batch( $scan_id, $scan );
+			}
 		} finally {
 			delete_option( $lock );
+			$held = false;
 		}
 
-		return self::progress( self::get( $scan_id ) );
+		$scan = self::get( $scan_id );
+		if ( ! $scan ) {
+			return new WP_Error( 'goldseam_no_scan', __( 'That scan does not exist.', 'goldseam' ), array( 'status' => 404 ) );
+		}
+
+		return self::progress( $scan );
 	}
 
 	/**
@@ -205,10 +244,17 @@ final class Scanner {
 		$engines = self::engines();
 		$roots   = Theme_Inventory::roots();
 		$rows    = array();
+		$current = 'goldseam_current_' . $scan_id;
+		$crashed = (string) get_option( $current, '' );
 
 		while ( $queue && $done < self::STEP_MAX_FILES && ( microtime( true ) - $started ) < self::STEP_SECONDS ) {
 			$item = array_shift( $queue );
 			++$done;
+
+			if ( '' !== $crashed && $item['root'] . '/' . $item['path'] === $crashed ) {
+				$summary['engine_errors'][] = self::crash_error( $item['path'] );
+				continue;
+			}
 
 			$abs = File_Guard::resolve( $item['root'], $item['path'] );
 			if ( '' === $abs || ! isset( $roots[ $item['root'] ] ) ) {
@@ -227,6 +273,7 @@ final class Scanner {
 			if ( null === $raw ) {
 				$raw    = array();
 				$failed = false;
+				update_option( $current, $item['root'] . '/' . $item['path'], false );
 				foreach ( $engines as $engine ) {
 					if ( ! $engine->supports( $item['lang'] ) ) {
 						continue;
@@ -252,6 +299,7 @@ final class Scanner {
 			$rows = array_merge( $rows, self::to_rows( $scan_id, $file, $roots[ $item['root'] ]['theme']->get_stylesheet(), $raw ) );
 		}
 
+		delete_option( $current );
 		self::insert_rows( $rows );
 		update_option( 'goldseam_queue_' . $scan_id, $queue, false );
 
@@ -268,6 +316,20 @@ final class Scanner {
 		if ( ! $queue ) {
 			self::finish( $scan_id );
 		}
+	}
+
+	/**
+	 * Note for a file that stopped PHP while it was being analysed.
+	 *
+	 * @param string $path Path inside the theme.
+	 * @return array{path:string,engine:string,message:string}
+	 */
+	private static function crash_error( $path ) {
+		return array(
+			'path'    => $path,
+			'engine'  => 'php',
+			'message' => __( 'The server ran out of memory or time on this file, so it was skipped.', 'goldseam' ),
+		);
 	}
 
 	/**

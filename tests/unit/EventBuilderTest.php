@@ -149,4 +149,16 @@ final class EventBuilderTest extends TestCase {
 		$event = $this->builder()->from_throwable( new RuntimeException( 'x' ), true );
 		$this->assertSame( 'error', $event['level'] );
 	}
+
+	public function test_values_in_web_addresses_and_emails_are_removed_from_messages() {
+		$text = Event_Builder::plain( 'file_get_contents(https://bob:pw1@api.example/v1?key=SECRET&page=2): failed for jo@shop.example' );
+		$this->assertSame( 'file_get_contents(https://[hidden]@api.example/v1?key=[hidden]&page=[hidden]): failed for [email]', $text );
+	}
+
+	public function test_anonymous_class_names_lose_their_path_and_counter() {
+		$e     = new class( 'x' ) extends RuntimeException {};
+		$event = $this->builder()->from_throwable( $e, false );
+		$this->assertStringNotContainsString( "\0", $event['type'] . $event['title'] . $event['culprit'] );
+		$this->assertStringEndsWith( '@anonymous', $event['type'] );
+	}
 }

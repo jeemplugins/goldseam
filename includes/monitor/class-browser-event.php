@@ -21,6 +21,10 @@ final class Browser_Event {
 	const MAX_FRAMES  = 50;
 	const MAX_MESSAGE = 1000;
 	const MAX_TYPE    = 64;
+	const MAX_STACK   = 16000;
+	const MAX_LINE    = 2000;
+	const MAX_FILE    = 300;
+	const MAX_AGENT   = 512;
 
 	/**
 	 * Resolver.
@@ -83,7 +87,7 @@ final class Browser_Event {
 		if ( '' === $message || ( 'Script error.' === $message && '' === trim( $stack ) ) ) {
 			return null;
 		}
-		$message = substr( $message, 0, self::MAX_MESSAGE );
+		$message = self::cut( Redactor::message( self::cut( $message, self::MAX_MESSAGE ) ), self::MAX_MESSAGE );
 
 		$frames = $this->frames( $stack );
 		if ( ! $frames ) {
@@ -113,7 +117,7 @@ final class Browser_Event {
 			'type'        => $type,
 			'level'       => 'error',
 			'message'     => $message,
-			'title'       => substr( $type . ': ' . strtok( $message, "\n" ), 0, 200 ),
+			'title'       => self::cut( $type . ': ' . strtok( $message, "\n" ), 200 ),
 			'culprit'     => '' === $top['function'] ? $top['file'] : $top['function'] . ' in ' . $top['file'],
 			'component'   => $top['component'],
 			'frames'      => $frames,
@@ -132,7 +136,10 @@ final class Browser_Event {
 	 */
 	private function frames( $stack ) {
 		$frames = array();
-		foreach ( preg_split( '/\r\n|\r|\n/', $stack ) as $line ) {
+		foreach ( preg_split( '/\r\n|\r|\n/', substr( $stack, 0, self::MAX_STACK ) ) as $line ) {
+			if ( strlen( $line ) > self::MAX_LINE ) {
+				continue; // No real frame is this long, and matching one is slow.
+			}
 			if ( count( $frames ) >= self::MAX_FRAMES ) {
 				break;
 			}
@@ -159,7 +166,7 @@ final class Browser_Event {
 		$bare = self::strip_scheme( $url );
 		$host = strtolower( (string) self::url_part( $url, PHP_URL_HOST ) );
 		$abs  = '';
-		$name = substr( (string) $name, 0, 191 );
+		$name = self::cut( (string) $name, 191 );
 
 		if ( '' !== $this->content_url && 0 === strpos( $bare, $this->content_url . '/' ) ) {
 			$rest                  = substr( $bare, strlen( $this->content_url ) );
@@ -187,13 +194,13 @@ final class Browser_Event {
 			$id     = $core ? 'core' : 'page';
 			$in_app = ! $core;
 		} else {
-			$file   = substr( (string) preg_replace( '#^[a-z]+://#i', '', $url ), 0, 191 );
+			$file   = self::cut( (string) preg_replace( '#^[a-z]+://#i', '', $url ), 191 );
 			$id     = 'external';
 			$in_app = false;
 		}
 
 		return array(
-			'file'      => $file,
+			'file'      => self::cut( $file, self::MAX_FILE ),
 			'abs'       => $abs,
 			'line'      => $line,
 			'col'       => $col,
@@ -258,7 +265,7 @@ final class Browser_Event {
 			}
 		}
 		return array(
-			'path'       => substr( '' === $path ? '/' : $path, 0, 500 ),
+			'path'       => self::cut( '' === $path ? '/' : $path, 500 ),
 			'query_keys' => array_slice( array_values( array_unique( $keys ) ), 0, 30 ),
 		);
 	}
@@ -270,6 +277,7 @@ final class Browser_Event {
 	 * @return array{browser:string,os:string,device:string}
 	 */
 	public static function parse_user_agent( $ua ) {
+		$ua       = substr( (string) $ua, 0, self::MAX_AGENT );
 		$browsers = array(
 			'Edge'             => '/Edg(?:e|A|iOS)?\/(\d+)/',
 			'Samsung Internet' => '/SamsungBrowser\/(\d+)/',
@@ -314,6 +322,17 @@ final class Browser_Event {
 			'os'      => $os,
 			'device'  => $device,
 		);
+	}
+
+	/**
+	 * Cut to a number of characters, never through the middle of one.
+	 *
+	 * @param string $text  Text.
+	 * @param int    $limit Characters.
+	 * @return string
+	 */
+	private static function cut( $text, $limit ) {
+		return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $limit, 'UTF-8' ) : substr( $text, 0, $limit );
 	}
 
 	/**

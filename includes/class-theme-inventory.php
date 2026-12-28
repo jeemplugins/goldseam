@@ -112,7 +112,9 @@ final class Theme_Inventory {
 						}
 						return ! ( $item->isDir() && in_array( strtolower( $item->getFilename() ), self::SKIP_DIRS, true ) );
 					}
-				)
+				),
+				\RecursiveIteratorIterator::LEAVES_ONLY,
+				\RecursiveIteratorIterator::CATCH_GET_CHILD // Pass over folders PHP cannot open.
 			);
 
 			foreach ( $iterator as $file ) {
