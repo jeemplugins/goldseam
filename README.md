@@ -81,6 +81,8 @@ The scan runs in short batches, so it finishes on shared hosting, and files that
 
 To change what Goldseam records, go to **Goldseam > Issues > Settings**.
 
+The [user guide](https://github.com/jeemplugins/goldseam/blob/main/docs/USER-GUIDE.md) explains every screen and setting.
+
 On multisite, each site has its own Issues screen. Code Health is under **Network Admin > Themes**.
 
 ## Questions
@@ -103,7 +105,7 @@ They are recorded and named. Goldseam shows you that, for example, the "Shop" pl
 
 ### Can I turn off error recording?
 
-Yes. Turn off browser errors under **Goldseam > Issues > Settings**. To stop all recording without deactivating the plugin, add this line to `wp-config.php`:
+Yes. Turn off browser errors under **Goldseam > Issues > Settings**. To stop recording PHP errors without deactivating the plugin, add this line to `wp-config.php`:
 
 ```php
 define( 'GOLDSEAM_DISABLE_MONITOR', true );
@@ -115,7 +117,8 @@ Administrators only. On multisite, that means network administrators. Developers
 
 ## Get help
 
-- **Plugin page and user manual:** https://jeemplugins.com/goldseam
+- **User guide:** [docs/USER-GUIDE.md](https://github.com/jeemplugins/goldseam/blob/main/docs/USER-GUIDE.md)
+- **Plugin page:** https://jeemplugins.com/goldseam
 - **Email support:** communication@jeemplugins.com. Include your WordPress and PHP versions (shown on the Code Health > Scan details tab), your theme name and the exact message you see.
 - **Developer notes:** architecture, REST API, hooks and tests are in `DEVELOPERS.md` in the source repository.
 

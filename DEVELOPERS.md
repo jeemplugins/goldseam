@@ -1,6 +1,6 @@
 # Goldseam – Developer Notes
 
-For developers: architecture, REST API, hooks, tests and release build. The site owner guide is [README.md](README.md); the full manual is at https://jeemplugins.com/goldseam.
+For developers: architecture, REST API, hooks, tests and release build. The site owner guide is [docs/USER-GUIDE.md](docs/USER-GUIDE.md).
 
 ## Features
 
