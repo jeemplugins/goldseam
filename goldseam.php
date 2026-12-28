@@ -3,7 +3,7 @@
  * Plugin Name:       Goldseam – Code Health & Error Monitoring
  * Plugin URI:        https://jeemplugins.com/goldseam
  * Description:       Finds what breaks your site and shows how to mend it. Scans your theme's PHP, CSS and JavaScript for security holes and standards problems, and records PHP and browser errors, grouped by the plugin or theme that caused them. Your data stays on your server.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Jassim Mohammad
@@ -27,7 +27,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'GOLDSEAM_VERSION', '0.2.0' );
+define( 'GOLDSEAM_VERSION', '0.2.1' );
 define( 'GOLDSEAM_DB_VERSION', '3' );
 define( 'GOLDSEAM_FILE', __FILE__ );
 define( 'GOLDSEAM_DIR', plugin_dir_path( __FILE__ ) );

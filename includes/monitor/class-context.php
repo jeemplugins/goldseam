@@ -117,6 +117,12 @@ final class Context {
 	public static function release( $component ) {
 		list( $type, $slug ) = array_pad( explode( ':', $component, 2 ), 2, '' );
 
+		// Browser reports are anonymous, so the name can be anything a visitor sends. Never build a
+		// path or a glob() pattern from one that is not a plain folder name.
+		if ( '' !== $slug && ( '' === trim( $slug, '.' ) || preg_match( '#[*?\[\]{}/\\\\\x00-\x1F]#', $slug ) ) ) {
+			return $slug;
+		}
+
 		if ( 'core' === $component ) {
 			return 'wordpress@' . get_bloginfo( 'version' );
 		}
@@ -235,7 +241,7 @@ final class Context {
 			$spl->seek( $from - 1 );
 			$last = $line + self::SOURCE_LINES;
 			while ( $from <= $last && ! $spl->eof() ) {
-				$out[] = substr( rtrim( (string) $spl->current(), "\r\n" ), 0, 300 );
+				$out[] = substr( Redactor::source_line( rtrim( (string) $spl->current(), "\r\n" ) ), 0, 300 );
 				$spl->next();
 				++$from;
 			}

@@ -25,6 +25,12 @@ final class Issue_Store {
 	/** Sample events kept per issue; older samples are deleted. */
 	const SAMPLES_PER_ISSUE = 20;
 
+	/**
+	 * Browser issues kept at most. Anyone can send browser reports, so without a cap a patient
+	 * sender could grow the table without limit. Known issues keep counting past it.
+	 */
+	const MAX_BROWSER_ISSUES = 1000;
+
 	const STATUSES = array( 'unresolved', 'resolved', 'ignored' );
 
 	const LEVELS = array( 'fatal', 'error', 'warning', 'notice', 'deprecated' );
@@ -132,7 +138,7 @@ final class Issue_Store {
 			'type'    => $event['type'],
 			'handled' => ! empty( $event['handled'] ),
 			'frames'  => $event['frames'],
-			'request' => isset( $context['request'] ) ? $context['request'] : array(),
+			'request' => self::request_for( $event, $context ),
 			'env'     => isset( $context['env'] ) ? $context['env'] : array(),
 			'browser' => isset( $event['browser'] ) ? $event['browser'] : null,
 		);
@@ -159,6 +165,28 @@ final class Issue_Store {
 		if ( $cutoff ) {
 			$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE issue_id = %d AND id < %d', $table, $issue_id, (int) $cutoff ) );
 		}
+	}
+
+	/**
+	 * The request behind an event. For a browser error that is the page the visitor was on, not
+	 * the background request that delivered the report.
+	 *
+	 * @param array $event   Event.
+	 * @param array $context Context.
+	 * @return array
+	 */
+	private static function request_for( array $event, array $context ) {
+		if ( isset( $event['page'] ) ) {
+			return array(
+				'method'     => '',
+				'path'       => $event['page']['path'],
+				'query_keys' => $event['page']['query_keys'],
+				'type'       => 'browser',
+				'route'      => '',
+				'role'       => '',
+			);
+		}
+		return isset( $context['request'] ) ? $context['request'] : array();
 	}
 
 	/**
@@ -375,6 +403,8 @@ final class Issue_Store {
 	 */
 	private static function cut( $text, $limit ) {
 		$text = (string) $text;
+		// The database refuses a row with broken UTF-8, which would lose the error.
+		$text = function_exists( 'mb_scrub' ) ? mb_scrub( $text, 'UTF-8' ) : wp_check_invalid_utf8( $text, true );
 		return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $limit ) : substr( $text, 0, $limit );
 	}
 }

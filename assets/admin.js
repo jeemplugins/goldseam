@@ -1171,6 +1171,7 @@
 	};
 
 	const REQUEST_LABEL = {
+		browser: __( 'Page open in a browser', 'goldseam' ),
 		front: __( 'Front-end page', 'goldseam' ),
 		admin: __( 'Admin screen', 'goldseam' ),
 		rest: __( 'REST API', 'goldseam' ),
@@ -1852,9 +1853,9 @@
 						h(
 							'dl',
 							{ className: 'gs-facts' },
-							req.path ? fact( __( 'Page', 'goldseam' ), String( req.method || '' ).toUpperCase() + ' ' + req.path + ( req.query_keys && req.query_keys.length ? '?' + req.query_keys.join( '=…&' ) + '=…' : '' ) ) : null,
+							req.path ? fact( __( 'Page', 'goldseam' ), ( req.method ? String( req.method ).toUpperCase() + ' ' : '' ) + req.path + ( req.query_keys && req.query_keys.length ? '?' + req.query_keys.join( '=…&' ) + '=…' : '' ) ) : null,
 							req.type ? fact( __( 'Kind of request', 'goldseam' ), REQUEST_LABEL[ req.type ] || req.type ) : null,
-							[ 'cli', 'cron' ].includes( req.type ) ? null : fact( __( 'Visitor', 'goldseam' ), ! req.role || 'guest' === req.role ? __( 'Not logged in', 'goldseam' ) : req.role )
+							[ 'browser', 'cli', 'cron' ].includes( req.type ) ? null : fact( __( 'Visitor', 'goldseam' ), ! req.role || 'guest' === req.role ? __( 'Not logged in', 'goldseam' ) : req.role )
 						)
 					);
 				}
@@ -1994,7 +1995,7 @@
 			},
 			iss.saved ? notice( 'success', iss.saved ) : null,
 			h( 'h2', null, __( 'What to record', 'goldseam' ) ),
-			check( 'gs-set-browser', 'browser_errors', __( 'Record browser errors', 'goldseam' ), __( 'Adds a small script to every page that reports JavaScript errors from visitors\' browsers. It sends no personal data: no IP address, no cookies, no form values.', 'goldseam' ) ),
+			check( 'gs-set-browser', 'browser_errors', __( 'Record browser errors', 'goldseam' ), __( 'Adds a small script to every page that reports JavaScript errors from visitors\' browsers. It sends the error, the page address and the browser type. It never reads cookies or form fields, and IP addresses are not stored.', 'goldseam' ) ),
 			check( 'gs-set-consent', 'require_consent', __( 'Wait for visitor consent', 'goldseam' ), __( 'Only record browser errors after a visitor allows statistics cookies in your consent banner. Needs a consent plugin that supports the WP Consent API.', 'goldseam' ) ),
 			check( 'gs-set-deprecated', 'include_deprecated', __( 'Record deprecation notices', 'goldseam' ), __( 'Warnings that code uses something PHP or WordPress will remove later. Useful before an upgrade, noisy the rest of the time.', 'goldseam' ) ),
 			h( 'h2', null, __( 'How long to keep issues', 'goldseam' ) ),

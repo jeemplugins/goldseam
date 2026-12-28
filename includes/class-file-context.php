@@ -71,6 +71,13 @@ final class File_Context {
 	private $php_errors = array();
 
 	/**
+	 * Contents split into lines, built on first use.
+	 *
+	 * @var string[]|null
+	 */
+	private $lines = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param string              $root     Root id.
@@ -123,12 +130,9 @@ final class File_Context {
 	 * @return string
 	 */
 	public function line_text( $line ) {
-		static $cache = array();
-		$key          = spl_object_hash( $this );
-		if ( ! isset( $cache[ $key ] ) ) {
-			$cache = array( $key => preg_split( '/\r\n|\r|\n/', $this->contents ) );
+		if ( null === $this->lines ) {
+			$this->lines = (array) preg_split( '/\r\n|\r|\n/', $this->contents );
 		}
-		$lines = $cache[ $key ];
-		return isset( $lines[ $line - 1 ] ) ? trim( $lines[ $line - 1 ] ) : '';
+		return isset( $this->lines[ $line - 1 ] ) ? trim( $this->lines[ $line - 1 ] ) : '';
 	}
 }

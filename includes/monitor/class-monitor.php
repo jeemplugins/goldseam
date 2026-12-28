@@ -78,21 +78,24 @@ final class Monitor {
 	}
 
 	/**
-	 * Store events, subject to the site-wide rate limit. Adds source lines for issues seen
-	 * for the first time.
+	 * Store events, subject to the site-wide rate limits. Adds source lines for issues seen
+	 * for the first time. Browser reports have their own, smaller allowance: they come from
+	 * anonymous visitors, who must not be able to use up the room for PHP errors.
 	 *
-	 * @param array[] $events Events with counts.
+	 * @param array[] $events  Events with counts.
+	 * @param bool    $browser Whether the events are browser reports.
 	 * @return int Events stored.
 	 */
-	public static function persist( array $events ) {
+	public static function persist( array $events, $browser = false ) {
 		$settings = Settings::get();
+		$window   = $browser ? 'goldseam_browser_window' : 'goldseam_rate_window';
 		$limiter  = new Rate_Limiter(
-			(int) $settings['rate_per_minute'],
-			static function () {
-				return get_transient( 'goldseam_rate_window' );
+			(int) $settings[ $browser ? 'browser_rate' : 'rate_per_minute' ],
+			static function () use ( $window ) {
+				return get_transient( $window );
 			},
-			static function ( $key, $value ) {
-				set_transient( 'goldseam_rate_window', $value, 2 * MINUTE_IN_SECONDS );
+			static function ( $key, $value ) use ( $window ) {
+				set_transient( $window, $value, 2 * MINUTE_IN_SECONDS );
 			},
 			'time'
 		);
@@ -102,14 +105,23 @@ final class Monitor {
 		}
 
 		$store = new Issue_Store();
+		$room  = $browser ? Issue_Store::MAX_BROWSER_ISSUES - $store->count( array( 'source' => 'js' ) ) : PHP_INT_MAX;
 		foreach ( $events as $i => $event ) {
 			if ( ! $store->find_by_fingerprint( $event['fingerprint'] ) ) {
+				if ( $room < 1 ) {
+					unset( $events[ $i ] );
+					continue;
+				}
+				--$room;
 				$events[ $i ] = Context::add_source( $event );
 			} else {
 				foreach ( $event['frames'] as $f => $frame ) {
 					unset( $events[ $i ]['frames'][ $f ]['abs'] );
 				}
 			}
+		}
+		if ( ! $events ) {
+			return 0;
 		}
 		$store->save( $events, Context::collect( $events ) );
 		return count( $events );

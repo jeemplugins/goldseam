@@ -15,7 +15,7 @@ Goldseam is a WordPress error monitoring plugin that records PHP and browser err
 | **Plugin name** | Goldseam – Code Health & Error Monitoring |
 | **Plugin URI** | https://jeemplugins.com/goldseam |
 | **Description** | Finds what breaks your site and shows how to mend it. Scans your theme's PHP, CSS and JavaScript for security holes and standards problems, and records PHP and browser errors, grouped by the plugin or theme that caused them. Your data stays on your server. |
-| **Version** | 0.2.0 |
+| **Version** | 0.2.1 |
 | **Requires WordPress** | 6.3 or later |
 | **Tested up to** | WordPress 7.1 |
 | **Requires PHP** | 7.4 or later |
@@ -68,13 +68,13 @@ The scan runs in short batches, so it finishes on shared hosting, and files that
 ## Your data stays on your server
 
 - Nothing is sent anywhere. Errors are stored in your site's own database.
-- No IP addresses, cookies or form values are stored. Web addresses keep their query keys but not the values (`?step=…`). For logged-in users, only the role is kept.
+- No IP addresses, cookies or form values are stored. Web addresses keep their query keys but not the values (`?step=…`). For logged-in users, only the role is kept. Email addresses, and credentials Goldseam recognises, are removed before an error is stored. This works by pattern, so an unusual secret can still be kept.
 - Browser error reporting can wait for visitor consent through the WP Consent API.
 - Issues not seen for 30 days are deleted automatically. You can choose anywhere from 1 to 365 days.
 
 ## Install Goldseam
 
-1. In your WordPress admin, go to **Plugins > Add Plugin > Upload Plugin** and upload `goldseam-0.2.0.zip`.
+1. In your WordPress admin, go to **Plugins > Add Plugin > Upload Plugin** and upload `goldseam-0.2.1.zip`.
 2. Click **Activate**. Error recording starts straight away.
 3. Open **Goldseam > Issues** to see errors as they happen.
 4. Open **Goldseam > Code Health** and click **Scan theme**.
@@ -120,6 +120,17 @@ Administrators only. On multisite, that means network administrators. Developers
 - **Developer notes:** architecture, REST API, hooks and tests are in `DEVELOPERS.md` in the source repository.
 
 ## Changelog
+
+### 0.2.1
+
+- Security: visitors' browser reports have their own rate limit and storage limit, so they can't crowd out PHP errors or fill the database.
+- Security: names sent in browser reports are never used to look up files.
+- Privacy: query-string values, credentials in web addresses, and email addresses are removed from error messages, and quoted secrets are hidden in source lines.
+- Fixed: a theme file that crashes the server no longer blocks every scan. It is skipped and listed under Scan details.
+- Fixed: a theme folder PHP can't read no longer stops the scan.
+- Fixed: browser issues show the page the visitor was on.
+- Fixed: ignored findings could come back after a new scan.
+- Fixed: browser errors are recorded in the admin area when it has a different address from the site.
 
 ### 0.2.0
 

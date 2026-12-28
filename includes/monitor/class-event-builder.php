@@ -66,7 +66,7 @@ final class Event_Builder {
 	 */
 	public function from_throwable( $e, $handled ) {
 		return $this->build(
-			get_class( $e ),
+			Redactor::class_name( get_class( $e ) ),
 			$handled ? 'error' : 'fatal',
 			(string) $e->getMessage(),
 			$this->frames( (string) $e->getFile(), (int) $e->getLine(), $e->getTrace() ),
@@ -98,13 +98,14 @@ final class Event_Builder {
 	/**
 	 * Messages are stored and shown as plain text. WordPress adds links and HTML entities to
 	 * some of its own messages (wp_trigger_error), which would otherwise show as raw markup.
+	 * Personal data and credentials in web addresses are removed.
 	 *
 	 * @param string $message Message.
 	 * @return string
 	 */
 	public static function plain( $message ) {
 		$text = function_exists( 'wp_strip_all_tags' ) ? wp_strip_all_tags( $message ) : strip_tags( $message ); // phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Fallback for when WordPress is not loaded yet.
-		return html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		return Redactor::message( html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 
 	/**
@@ -163,7 +164,7 @@ final class Event_Builder {
 			}
 			$function = '';
 			if ( isset( $entry['function'] ) ) {
-				$function = ( isset( $entry['class'] ) ? $entry['class'] . '::' : '' ) . $entry['function'];
+				$function = Redactor::class_name( ( isset( $entry['class'] ) ? $entry['class'] . '::' : '' ) . $entry['function'] );
 			}
 
 			if ( '' !== $location[0] ) {

@@ -22,7 +22,9 @@ defined( 'ABSPATH' ) || exit;
  * - the body is capped at 64 KB and at 10 reports;
  * - each visitor gets VISITOR_LIMIT reports a minute, keyed by a salted hash of the IP address
  *   that rotates every hour (the address itself is never stored);
- * - stored events then count against the site-wide limit like PHP errors.
+ *   an IPv6 visitor counts as one /64 network, because one device can use any address in it;
+ * - all browser reports together have their own site-wide limit, separate from PHP errors, and
+ *   at most Issue_Store::MAX_BROWSER_ISSUES different browser issues are kept.
  */
 final class Browser_Ingest {
 
@@ -94,7 +96,7 @@ final class Browser_Ingest {
 			}
 		}
 
-		$stored = Monitor::persist( $buffer->drain() );
+		$stored = Monitor::persist( $buffer->drain(), true );
 		return new WP_REST_Response( array( 'accepted' => $stored ), 202 );
 	}
 
@@ -105,13 +107,36 @@ final class Browser_Ingest {
 	 * @return bool
 	 */
 	private static function same_site( WP_REST_Request $request ) {
-		$home   = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 		$source = (string) $request->get_header( 'origin' );
 		if ( '' === $source || 'null' === $source ) {
 			$source = (string) $request->get_header( 'referer' );
 		}
 		$host = strtolower( (string) wp_parse_url( $source, PHP_URL_HOST ) );
-		return '' !== $host && $host === $home;
+		// The admin area can live at a different address (WP_SITEURL) from the site itself.
+		foreach ( array( home_url(), site_url() ) as $own ) {
+			if ( '' !== $host && strtolower( (string) wp_parse_url( $own, PHP_URL_HOST ) ) === $host ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * The part of an address that identifies one visitor: all of an IPv4 address, or the first
+	 * 64 bits of an IPv6 address.
+	 *
+	 * @param string $ip Address.
+	 * @return string
+	 */
+	private static function network( $ip ) {
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {
+			return $ip;
+		}
+		$packed = (string) inet_pton( $ip );
+		if ( 0 === strpos( $packed, str_repeat( "\0", 10 ) . "\xFF\xFF" ) ) {
+			return (string) inet_ntop( substr( $packed, 12 ) ); // IPv4 written as IPv6.
+		}
+		return bin2hex( substr( $packed, 0, 8 ) );
 	}
 
 	/**
@@ -123,7 +148,7 @@ final class Browser_Ingest {
 	private static function visitor_limiter( WP_REST_Request $request ) {
 		unset( $request );
 		$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
-		$key = 'goldseam_visitor_' . substr( hash_hmac( 'sha256', $ip . gmdate( 'YmdH' ), wp_salt( 'nonce' ) ), 0, 24 );
+		$key = 'goldseam_visitor_' . substr( hash_hmac( 'sha256', self::network( $ip ) . gmdate( 'YmdH' ), wp_salt( 'nonce' ) ), 0, 24 );
 
 		return new Rate_Limiter(
 			self::VISITOR_LIMIT,
